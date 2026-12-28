@@ -1,0 +1,27 @@
+Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf
+Source Paper14Check.lean
+
+'P14D.aggregate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.cell_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.cell_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.center_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.count_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.denominator_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.error_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.error_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.exact_rational_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.first_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.half_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.index_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.nearest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.offset_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.pick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.residual_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.scale_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.sharp_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.square_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P14D.weight_budget' depends on axioms: [propext, Classical.choice, Quot.sound]

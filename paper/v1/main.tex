@@ -1,0 +1,1595 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=1in,right=1in,top=0.96in,bottom=0.94in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,booktabs,tikz}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163B55}
+\definecolor{sea}{HTML}{00675D}
+\definecolor{rust}{HTML}{993D14}
+\definecolor{pale}{HTML}{EBF4F3}
+\hypersetup{pdftitle={Orbit records and transport under a lower bound on arc mass},pdfauthor={David LaPierre},pdfsubject={Optimal transport and Diophantine approximation},colorlinks=true,linkcolor=ink,urlcolor=sea,citecolor=sea}
+\makeatletter
+\def\ps@orbithead{\def\@oddhead{\color{ink}\small\itshape Orbit records and transport\hfil\normalfont\small David LaPierre}\let\@evenhead\@oddhead\def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{orbithead}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{\vspace{-1.7em}\color{ink}Orbit records and transport\\under a lower bound on arc mass}
+\author{David LaPierre\\[-2pt]\small ORCID \href{https://orcid.org/0009-0008-7307-922X}{0009-0008-7307-922X}}
+\date{\normalsize 28 December 2026\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/orbit-records-and-transport/releases/tag/v1.0.0}{Code and selected Lean proofs}\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/approximation-and-recovery}{Series overview}}
+\begin{document}
+\maketitle
+\begin{abstract}
+
+Fix a rotation by $\gamma$ turns, $0<\gamma<1/2$. Suppose every arc of that length has mass at least $\gamma-\delta$ under a probability law on the circle. We determine the least concave majorant of the largest Wasserstein distance $W_1$ to the invariant laws. Its generators are the origin and uniform initial orbit segments whose lengths set lower approximation records. Arbitrarily long runs of records can be skipped. We classify the laws at contacts, including the exceptional rational angles admitting a full interval of contacts, and decide exact attainment with a prescribed number of rows. For all row counts we bound the maximum distance above and below on a single Diophantine scale with best universal factors $1/2$ and $1/8$. We give exact finite programs at rational angles and converging bounds at irrational angles. The row constraints arise in low-rank matrix certification.
+
+\end{abstract}
+
+\section{The curve and its generators}
+A lower mass bound at just one arc length has a natural symmetry. At zero deficit it forces invariance under the corresponding rotation. For an irrational angle this determines the law, whereas for a rational angle a regular polygon already suffices. How far from this whole invariant class can a law be if a small deficit is allowed? A second question arises when the same bound on failure probability is imposed separately on a finite number of possible observations. An average of optimal laws can then require a fractional number of observations of one type. We will locate exactly where this obstruction occurs.
+
+Measure distances in turns on $\mathbb T=\mathbb R/\mathbb Z$, using the shorter arc.
+Fix $0<\gamma<1/2$. Write $d_\gamma(\mu)$ for the infimum of the Wasserstein distance $W_1$ from $\mu$ to a probability law invariant under translation by $\gamma$. Define
+\[
+ e(\mu)=\gamma-\inf_{x\in\mathbb T}\mu([x,x+\gamma]),\qquad
+ \varphi(\delta)=\max_{e(\mu)\le\delta} d_\gamma(\mu),\qquad 0\le\delta\le\gamma.
+\]
+The infimum agrees with that using $(x,x+\gamma]$ by translating arcs and taking limits. Averaging gives $e\ge0$. The closed-arc constraints are weakly closed and the distance is continuous on this compact space of laws. Thus $\varphi$ is upper semicontinuous. At zero excess every half-open arc has mass $\gamma$ by averaging and right continuity, so the law is invariant. At $\gamma$ all laws are allowed. The distance is convex by mixing couplings and at most $1/4$ by comparison with uniform measure.
+
+Let $H$ be the least concave majorant of $\varphi$ on $[0,\gamma]$. Extend both functions constantly to the right. For $q\ge1$ put
+\[
+ r_q=\{q\gamma\},\qquad \delta_q=r_q/q,\qquad
+ \sigma_q=\frac1q\sum_{j=0}^{q-1}\delta_{j\gamma}^{\rm Dirac}.
+\]
+Call $q$ a record if $r_q<r_j$ for all $1\le j<q$. Stop at the first zero residue when $\gamma$ is rational. Counting orbit points on a moving half-open arc $(x,x+\gamma]$ telescopes to one of $\lfloor q\gamma\rfloor$ and $\lceil q\gamma\rceil$, by writing the indicator as a difference of two floors. Thus $e(\sigma_q)=\delta_q$.
+
+\begin{theorem}[Record hull]\label{th:hull}
+On $[0,\gamma]$, $H$ is the upper boundary of the convex hull of the origin and
+\[
+                 (\delta_q,d_\gamma(\sigma_q))\qquad(q\text{ a record}).
+\]
+For reduced $\gamma=a/h$ there are at most $a$ positive record residues. Some record points can be omitted, even when $\gamma<1/6$.
+\end{theorem}
+
+\noindent
+The distinction matters. A record supplies an admissible construction. Only the upper hull decides whether any supporting line certifies its optimality.
+
+\paragraph{Main conclusions.}
+
+For rational rotations we first reduce to one grid, where circulation and movement of marks identify the generators. Theorem~\ref{th:cap} tests attainment with a prescribed number of rows. Theorem~\ref{thm:skip-asymptotic} shows why even the record list can be too long. For irrational rotations Theorem~\ref{th:irr} determines the height and the contact laws. Theorems~\ref{th:rigid} and~\ref{th:except} settle the rational contact sets, including the first interval at $7/15$. Theorems~\ref{th:lifts} and~\ref{th:initial-lifts} give the laws themselves. Corollary~\ref{cor:gaps} counts the gaps in finite attainment. In particular the grid reduction computes the value exactly but can hide measures that attain it. Section~\ref{sec:stability} derives bounds valid at every angle, sharp examples and finite tests for the entire row curve.
+
+\paragraph{Relation to earlier work.}
+Circle transport admits a median formula \cite{molter,cemd}, and for the uniform target $W_1$ is the $L^1$ discrepancy modulo constants \cite{graham}. Galatolo and Sorrentino \cite{gs} study invariant measures when the underlying map is perturbed. Here the map stays fixed and the arc bound constrains the measure. For harmonic measure on a piecewise smooth Jordan boundary, Samarasiri and Solynin \cite[Theorem 3]{ss} derive a corresponding rational and irrational symmetry distinction from equality of masses at one arc length. Another related problem bounds a Fourier sum from upper bounds on arc occupancies \cite{lev,rod}. Complementing our arcs gives caps on open arcs longer than a semicircle. Our objective uses all Lipschitz tests and, at rational angles, optimizes over a class of targets.
+
+The record denominators come from classical best lower approximations of the second kind \cite[Theorems 4.3 and 4.5]{ht}. Our question is which of these approximations control a transport extremum. The proof also uses the structure of circular covering matrices. For positive minimum block mass $t$, scaling the weights by $1/t$ gives the usual circulant covering inequalities. Uniform positive coordinates at covering vertices are familiar from \cite{ab}, and the forward and reverse arcs of our graph occur in the circular matrix construction of \cite[Section 2]{bntt}. Cycle constraints also appear in unit circular-arc representations \cite[Section 2]{st}. We include the short circulation argument and prove the transport comparison on the resulting configurations. The passage from complementary lattice moves to a midpoint inequality is related to discrete midpoint convexity \cite[Theorem 2.8]{mmtt}.
+
+The matrix certification problem in \cite{matrix} leads to a separate constraint on each of several arc laws. We start with the circle problem itself. Section~\ref{sec:matrix} explains the transfer and why exceptional cases already arise in dimension three.
+
+\section{Rational rotations}
+Write $[x]_h$ for the least nonnegative residue modulo $h$. All grid subscripts are cyclic. The numerator $a$ and modulus $h$ are coprime throughout this section. We impose no coprimality on the number of atoms and $h$.
+
+\paragraph{Reduction to one grid.}
+For grid weights $w_i$ of total mass one set
+\[
+ B_i=\sum_{j=0}^{a-1}w_{i-j},\qquad u_{i+1}-u_i=w_i-1/h,\qquad
+ D(w)=\frac1h\min_z\sum_{i=0}^{h-1}|u_i-z|.
+\]
+The grid cost is $D(w)$ and the constraints are $B_i\ge\gamma-\delta$. For a cumulative lift $F$ with $F(y)-F(x)=\mu((x,y])$ and $F(x+1)=F(x)+1$, put $G(x)=F(x)-x$. The circle median principle \cite{molter,cemd} takes the following form
+\[
+ d_\gamma(\mu)=\int_0^{1/h}\min_z\sum_{i=0}^{h-1}|G(x+i/h)-z|\,dx .
+\]
+Indeed the lower median $M(x)$ in this formula is $1/h$-periodic. The function $x+M(x)$ is a nondecreasing right-continuous lift, being a median of $F(x+i/h)-i/h$. Its law is invariant. Integration by parts against periodic $1$-Lipschitz tests bounds the distance above by the displayed integral. For the reverse inequality assign a derivative equal to $-\operatorname{sign}(G-M)$ off the ties, choosing a common value in $[-1,1]$ on the ties so each orbit sum is zero. The choice is measurable by counting. Its periodic primitive is $1$-Lipschitz and has constant orbit average, hence the same integral against every invariant law. Integration by parts gives the lower bound.
+
+For each $x$ the masses of the $h$ cells $(x+i/h,x+(i+1)/h]$ satisfy the grid constraints, and their cumulative differences are the centered increments of $G$. The formula averages the corresponding grid costs. Placing feasible weights directly on the grid realizes their cost, since shifted cells give cyclic permutations almost everywhere. This proves the reduction.
+
+\begin{lemma}[Circulation]\label{lem:flow}
+Fix $\lambda>0$ and maximize $D(w)-\lambda\delta$ under the grid constraints. Among maximizing laws of minimum support there is a uniform law on distinct marks. In fact every such minimizer is uniform.
+\end{lemma}
+\begin{proof}
+Put $t_i=B_i-(\gamma-\delta)\ge0$. The identity
+$w_i-w_{i-a}=t_i-t_{i-1}$ gives a circulation, with flow $w_i$ on $i\to i+a$ and $t_i$ on $i+1\to i$. Split it into positive multiples of simple cycles by subtracting the minimum flow along a cycle at each step.
+
+A cycle with $k>0$ forward edges and $b$ backward unit edges has $ka\equiv b\bmod h$ and $k+b\le h$. Normalizing by $k$ gives a uniform probability law on its $k$ forward tails. Its excess is $b/(kh)$, since the block sums minus normalized slack are constant, their mean difference is $a/h-b/(kh)$ and at least one slack vanishes. The all-backward cycle supplies slack only. The original law is a convex combination of these normalized laws, with mean excess at most $\delta$. By convexity every positive component of an optimum is optimal. Under minimum support they must all use exactly the same tails, hence the same uniform law.
+\end{proof}
+
+\begin{lemma}[Two complementary slides]\label{lem:slide}
+For $k$ equally weighted marks on the grid, allow coincidences and represent their locations by nondecreasing integer lifts $X_{i+k}=X_i+h$. If both moves $X\pm\mathbf1_C$ preserve order for a periodic set of indices $C$, then
+\[
+             2D(X)\le D(X+\mathbf1_C)+D(X-\mathbf1_C).
+\]
+Here $D(X)$ denotes the grid cost of the marked law.
+\end{lemma}
+\begin{proof}
+The vector $L_X(t)=h\max\{i:X_i<t\}-kt$ is periodic in integer $t$ with period $h$. Its increments are $h$ times the number of marks at $t$ minus $k$, so $kh^2D(X)=\min_c\sum_{t=0}^{h-1}|L_X(t)-c|$.
+Coordinatewise minima and maxima of ordered lifts give, respectively, maxima and minima of these heights. Pair the higher height at each coordinate with the higher of two minimizing medians and the lower height with the lower median. Ordering both pairs can only decrease the sum of absolute differences. Therefore
+\[
+ D(X\wedge Y)+D(X\vee Y)\le D(X)+D(Y).
+\]
+Apply this to $X+\mathbf1_C$ and $X-\mathbf1_C+\mathbf1$. Their meet and join are $X$ and $X+\mathbf1$. A common unit translation does not change the distance.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{th:hull} for rational angles.}
+Take an optimum from Lemma~\ref{lem:flow}, and let $p$ be its minimum number of marks in any block of $a$ grid positions. The required constraints on the lifts are exactly
+\[
+               X_i\le X_{i+1},\qquad X_{i+p}\le X_i+a.
+\]
+Indeed, test the $a$ positions immediately after each mark, using the last label at a tie. Any other block starts after a last preceding mark, which proves sufficiency as well. The formulation allows collisions.
+
+If $p=0$, the penalty is constant at the maximal excess and a point mass is optimal here, so minimality gives $k=1$. For $p>0$ join labels modulo $k$ whenever the second inequality is tight. If disconnected, slide one component by one unit in either direction. Every crossing inequality has integer slack at least one. Both motions retain feasibility at the same excess cap. By optimality neither increases the distance, so Lemma~\ref{lem:slide} makes both optimal. A collision would contradict minimum support. Repeat in a fixed direction until a new constraint binds, which must happen because a nonempty proper component has a successor outside it in the cyclic order. Old tight edges persist. Thus a new tight edge joins components and we eventually obtain a connected configuration.
+
+At distinct positions the tight arrows are steps by $a$ with indegree and outdegree at most one. Connectivity gives either the full cycle (the origin) or, up to translation, the path $0,a,\ldots,(k-1)a$. In the latter case let $b=[ka]_h$. For this orbit $B_i$ jumps up by $1/k$ at $0$ and down by $1/k$ at $b$, so the slack is positive precisely on $0,\ldots,b-1$. A tight step from a mark to its translate by $a$ places exactly $p$ marks in the block of $a$ positions beginning at the first mark and excluding the endpoint. The block ending one site before the endpoint must therefore have zero slack. Hence no $[ja]_h$ with $1\le j<k$ can be in $\{1,\ldots,b\}$. This is exactly the record condition.
+
+This gives a record optimizer for every positive supporting slope. At slope zero a point mass maximizes by convexity and translation invariance. The upper boundary is nondecreasing because its right endpoint has maximal height. Thus all supporting values agree, proving the formula. \hfill$\square$
+
+\section{What a finite number of rows can attain}
+For $0\le\delta\le1$ set $c=1-\gamma$, $V=(c+\delta)/N$. Choose masses $s_j\ge0$ summing to one and laws $\mu_j$ such that $s_j(c+e(\mu_j))\le V$ on positive rows. Write $S_N$ for the maximum of $\sum_{j=1}^N s_j d_\gamma(\mu_j)$. The rows represent possible missed pairs in Section~\ref{sec:matrix}. Here $N$ may be any positive integer.
+
+\paragraph{Uniform error bound.}
+For $0\le\delta\le\gamma$,
+\[
+       \varphi(\delta)\le S_N(\delta)\le H(\delta),
+                \qquad H(\delta)-S_N(\delta)\le \frac1{4N}.
+\]
+
+Equal masses prove the first inequality. The mass-weighted excess is at most $\delta$, so concavity proves the second. For the error bound choose a chord realizing $H(\delta)$, with contacts $x_1\le x_2$, values $y_i=\varphi(x_i)$ and weights $\alpha_i$. An ideal row of type $i$ has mass $b_i=V/(c+x_i)$. The ideal counts $\alpha_i/b_i$ sum to $N$. Round both down. If one row remains, its mass lies between $b_2$ and $b_1$ since the two fractional parts add to one. Give this row the law at $x_1$. The loss is at most $b_2(y_2-y_1)\le1/(4N)$ since $b_2\le 1/N$. For $\delta\ge\gamma$, equal row masses and any maximizing one-row law at $\gamma$ give $S_N(\delta)=H(\delta)=\varphi(\gamma)$. The upper bound by concavity uses that $H$ is nondecreasing. Indeed its value at $\gamma$ is the global maximum, as the constant $\varphi(\gamma)$ majorizes $\varphi$.
+
+\begin{theorem}[Exact contact test]\label{th:cap}
+Let $A+B x$ support $H$ from above at $\delta$, with $B>0$. Define $\mathcal C_B$ to be the set of excesses $x=e(\mu)$ at which $d_\gamma(\mu)=A+Bx$. Then
+\[
+       S_N(\delta)=H(\delta)
+ \quad\Longleftrightarrow\quad
+       \exists x_1,\ldots,x_N\in\mathcal C_B,\qquad
+       V\sum_{j=1}^{N}\frac{1}{c+x_j}=1 .
+\]
+At a rational angle $\mathcal C_B$ is a finite union of closed intervals, allowing singletons. It can be found by the following finite procedure.
+\end{theorem}
+
+\begin{proof}
+Equality in the supporting-line estimate requires every row positive, every cap tight and every law optimal for that slope, since unused capacity loses $B$ times its amount. Conversely the displayed masses and the contact laws suffice.
+
+For $\gamma=a/h$ enumerate the simple cycles of Lemma~\ref{lem:flow} with at least one forward edge. Keep only the normalized laws on the line. Include the interval between the two excesses of any pair $w,w'$ (allowing identical members) satisfying
+\[
+               D((w+w')/2)=(D(w)+D(w'))/2.
+\]
+Indeed $D$ on the grid is the maximum of finitely many linear forms, the sum of the largest $\lfloor h/2\rfloor$ centered coordinates minus the sum of the smallest $\lfloor h/2\rfloor$, divided by $h$. The midpoint equality means the two laws share a maximizing form. Hence their entire mixture segment has the interpolated cost. Its excess is at most the interpolated excess by feasibility, and any strict decrease would violate the supporting line since $B>0$.
+
+Conversely a one-row law on the supporting line can be replaced by a grid law with the same excess and cost by the grid reduction and $B>0$. Its circulation splits into optimizing simple cycles with no unused slack. A maximizing form at the mixture must maximize on every participating component. Take the smallest and largest excesses among these components. They pass the midpoint test and their interval contains the desired excess.
+\end{proof}
+
+Apply $x\mapsto V/(c+x)$ to each interval and take the $N$-fold sum of the resulting union. Test whether it contains one. On a face with just two singleton contacts this reduces to integrality of one count. The enumeration need not be efficient.
+
+\paragraph{Why an interval can matter.}
+For the circle problem at $\gamma=7/15$, the positive-residue record indices $q=1,3,5,7,9,11,13$ have residues $7,6,5,4,3,2,1$ respectively. Their scaled heights $qh^2d_\gamma(\sigma_q)$ are
+$56,78,100,112,108,86,56$. The first three points share a supporting line. The grid vectors $Y_i^{(q)}=h\,\#\{0\le j<q:[ja]_h<i\}-qi$ for $q=3,5$ have median deviations $78,100$ and their sum has deviation $178$. Thus these two laws share a maximizing form, and all excesses in $[1/15,2/15]$ are contacts. Section~\ref{sec:matrix} realizes this angle with one additional output rank.
+
+\paragraph{Computing the value below the hull.}
+A separate finite method avoids guessing the sign of every row. Rescale the cycle construction to a row $w$ of arbitrary total mass $s$ and set $t_i=B_i+V-s$. Its circulation satisfies
+\[
+       (h-a)\sum_i w_i+\sum_i t_i=hV .
+\]
+Conversely this normalization and conservation recover the row constraints. Thus every row lies in the convex hull of finitely many cycle rows, including zero from the all-backward cycle. A cycle with $k$ forward and $b$ backward edges takes flow $hV/((h-a)k+b)$ on each of its edges. Represent each row by a probability vector on this list. The $N$ row normalizations and one total mass constraint give at most $N+1$ positive coefficients at a vertex. A maximum of the convex objective is attained at such a vertex. All but possibly one row can therefore be taken as single cycles, with the last mixing at most two. Repeated row types may be counted together. This computes $S_N$ even when Theorem~\ref{th:cap} rules out equality.
+
+\section{How many records can the envelope skip?}
+
+The record description gives a list of candidates for the upper hull.
+The number of consecutive records strictly below it can grow without
+bound, even at angles that arise from matrices. We locate the first
+contact after the saturation point in a family of examples.
+
+\begin{lemma}[A convolution formula for a record]\label{lem:record-convolution}
+Let $\gamma=a/h$ be reduced and $q$ a positive record index with
+$r=[qa]_h>0$. Set $X=qr/h$ and $F=q\,d_\gamma(\sigma_q)$.
+For independent uniform variables $U,V$ on $[-1/2,1/2]$, put
+\[
+ f(X)=\mathbb E|XU+V|=
+ \begin{cases}
+  1/4+X^2/12,&0\le X\le1,\\
+  X/4+1/(12X),&X\ge1.
+ \end{cases}
+\]
+Then
+\[
+ 0\le f(X)-F\le \frac{(q+r)^2}{h^2 X}.
+\]
+No coprimality condition on $q$ and $h$ is needed.
+\end{lemma}
+
+\begin{proof}
+Write $S=\{[ja]_h:0\le j<q\}$ and put
+$Y_i=h\,|S\cap[0,i)|-qi$ for $0\le i\le h$, extending periodically.
+Let $Y$ take these heights with a uniform index $0\le i<h$.
+The grid formula gives
+$F=h^{-1}\min_c\mathbb E|Y-c|$.
+
+We first check $Y_{[ja]_h}=-rj$ for $0\le j<q$.
+In the cyclic block of $a$ sites starting at $i$, the number $b_i$
+of points of $S$ satisfies
+\[
+ b_{i+1}-b_i=\mathbf 1_{\{[i+a]_h=0\}}
+               -\mathbf 1_{\{[i+a]_h=r\}}.
+\]
+Since $\sum_i b_i=qa$, the count is $\lfloor qa/h\rfloor$
+plus one precisely when $1\le[i+a]_h\le r$, and is
+$\lfloor qa/h\rfloor$ elsewhere. For $i=[ja]_h$, $0\le j<q-1$,
+the record property gives $[i+a]_h>r$.
+Thus $Y_{i+a}-Y_i=hb_i-qa=-r$, as required.
+
+Summing $z^{Y_{i+1}+q}-z^{Y_i}$ over the cycle yields the Laurent
+polynomial identity
+\[
+ (1-z^q)\sum_{i=0}^{h-1}z^{Y_i}=(1-z^h)\sum_{j=0}^{q-1}z^{-rj}.
+\]
+Divide by $1-z$ and let $D_m$ be uniform on $0,\ldots,m-1$.
+With independent summands on each side this gives
+$Y+D_q\stackrel{\rm law}=D_h-rD_q$.
+Consequently $Y$ is symmetric about
+$c=(h-q-r(q-1))/2$: reflection about the mean leaves both the right
+side and the centered $D_q$ symmetric, and convolution by $D_q$
+cancels by the polynomial identity. In particular $c$ is a median.
+
+Center both sides and add independent continuous uniforms of widths
+$1$ and $r$. A centered $D_m$ plus a uniform of width one is uniform
+on $[-m/2,m/2]$. Dividing by $h$ gives
+\[
+ Z+W\stackrel{\rm law}=XU+V,\qquad
+ Z=(Y-c)/h,\qquad W=(qU'+rV')/h,
+\]
+where $U',V'$ are independent copies independent of $Y$.
+Now $F=\mathbb E|Z|$ and direct integration gives the stated $f$.
+Set $b=(q+r)/(2h)$. Adding $W$ has zero mean effect on $|Z|$
+conditionally on any $|Z|>b$, and elsewhere increases its conditional
+mean by at most $b$ and at least zero. Since $Z+W$ has density bounded
+by $1/X$,
+\[
+ 0\le f(X)-F\le b\,\Pr(|Z|\le b)
+ \le b\,\Pr(|Z+W|\le 2b)\le 4b^2/X .
+\]
+\end{proof}
+
+\subsection*{An exact record formula}
+For a positive record residue $r=[qa]_h$, set $g=\gcd(q,r)$, $F=qr-q-r$, and
+\[
+ S(L)=\sum_{0\le x<r,\ y\ge0}\bigl(L-2(qx+ry)\bigr)_+,\qquad
+ \kappa=\begin{cases}1+2g^2,&(F+h)/g\ \text{even},\\
+                      1-g^2,&(F+h)/g\ \text{odd}.\end{cases}
+\]
+Here $x,y$ are integers and $z_+=\max(z,0)$. Since $\gcd(q,\lfloor qa/h\rfloor)=1$ by the record condition, $\gcd(q,r)=\gcd(q,h)$.
+\begin{proposition}\label{prop:closed}
+The exact height is given by
+\[
+ qh^2d_\gamma(\sigma_q)=
+ \frac{3h^2+(q^2-1)(r^2-1)-\kappa}{12}-2S(F-h).
+\]
+In particular the sum vanishes if $F\le h$.
+\end{proposition}
+\begin{proof}
+Translate the heights in Lemma~\ref{lem:record-convolution} by $r(q-1)$. Their polynomial, symmetric about $(F+h)/2$, is
+\[
+ \frac{(1-z^h)(1-z^{qr})}{(1-z^q)(1-z^r)}
+     =(1-z^h)\sum_{0\le x<r,\ y\ge0} z^{qx+ry}.
+\]
+Twice their lower deviation from the center gives $S(F+h)-S(F-h)$. To find the sum of these two terms, set $t_x=(F+h-2qx)/(2r)$. The corresponding argument in the second term at index $r-1-x$ is $-t_x-1$. Summing two finite arithmetic progressions gives
+\[
+ \sum_{y\ge0}\big((t-y)_++(-t-1-y)_+\big)
+     =\big(t(t+1)+\{t\}(1-\{t\})\big)/2 .
+\]
+The polynomial contribution $r\sum_x t_x(t_x+1)$ is
+$(h^2-r^2)/4+q^2(r^2-1)/12$.
+For $R=r/g$ and $\alpha=\{(F+h)/(2g)\}$, the fractions $\{t_x\}$ are $(j+\alpha)/R$, $0\le j<R$, each repeated $g$ times. Thus $r\sum_x\{t_x\}(1-\{t_x\})=(r^2-g^2)/6+g^2\alpha(1-\alpha)$. Here $\alpha$ is $0$ or $1/2$. Combining these identities and subtracting $2S(F-h)$ proves the formula.
+\end{proof}
+
+The series algebra is classical \cite[Theorem 1 and the discussion of Ap\'ery sets]{moree}. In fact put $Q=q/g$, $R=r/g$, $n=h/g$, $u=z^g$, and $S=\langle Q,R\rangle$. By the determinant identity below, $h=q(r_0-r)+(q-q_0)r$ for the previous pair $(q_0,r_0)$, so $n\in S$. The height polynomial is
+\[
+ \left(\sum_{j=0}^{g-1}u^{jQR}\right)
+ \sum_{\substack{v\in S\\v-n\notin S}}u^v.
+\]
+Indeed each element of $S$ is uniquely $Qx+Ry$ with $0\le x<R$ and $y\ge0$, and multiplication of the series by $1-u^n$ selects the indicated representatives. The shifted copies retain multiplicities when $g>1$.
+
+\paragraph{Exact computation without listing the grid.}
+For $K$ positive records the hull can be computed in
+$O(K\log h)$ arithmetic operations on integers of $O(\log h)$ bits.
+We allow $q$ and $h$ to have a common divisor. We include the Hirzebruch--Jung recurrence \cite{voight} and the floor-moment summation \cite[Lemmas 4--5 and Appendix B]{bb} to specify the cost model and the endpoint conventions.
+
+Start the list of pairs $(q,r)$ with the auxiliary pair $(0,h)$
+and the first record $(1,a)$. Given two successive pairs $v_0=(q_0,r_0)$
+and $v=(q,r)$ with $r>0$, append
+$v'=b v-v_0$ for $b=\lceil r_0/r\rceil$. Stop when the new residual
+is zero, omitting this last pair. Indeed, the two vectors form a basis
+of $\{(u,w)\in\mathbb Z^2:w\equiv au\bmod h\}$, since they belong to
+this lattice of index $h$ and their determinant has magnitude $h$.
+A candidate with $u>q$ and $0\le w<r$ has the form $c v-d v_0$
+with $d\ge1$ by taking determinants, and $c\ge\lceil d r_0/r\rceil
+\ge b+d-1$. Thus $u\ge bq-q_0$ with strict inequality if $d>1$.
+The proposed next pair has this first coordinate, a smaller nonnegative
+residual, and preserves the determinant.
+
+Use $c=(h-q-r(q-1))/2$ as in Lemma~\ref{lem:record-convolution}.
+Expanding its Laurent identity in descending powers of $z$ and
+summing twice the positive deviations from $c$ gives
+\[
+ qh^2d_\gamma(\sigma_q)=G(2h-2q-2c)-G(-2q-2c),
+ \qquad
+ G(A)=\sum_{j=0}^{q-1}\sum_{k\ge0}(A-2rj-2qk)_+ .
+\]
+Only finitely many terms contribute. For $A>0$ set
+$n=\min(q,\lceil A/(2r)\rceil)$ and
+$y_i=\lceil(A-2ri)/(2q)\rceil$ for $0\le i<n$. Then
+$G(A)=(A+q)\sum_i y_i-2r\sum_i i y_i-q\sum_i y_i^2$.
+
+For completeness, the three moments
+$\sum y_i,\sum i y_i,\sum y_i^2$ of any
+$y_i=\lfloor (di+e)/m\rfloor$ on $0\le i<n$ can be evaluated recursively.
+Reduce $d,e$ modulo $m$ by removing an affine function of $i$.
+Its contributions on expanding the three sums use only the reduced
+moments and the elementary sums of $1,i,i^2$.
+For $0\le d,e<m$ return zeros if $n=0$ or $L=y_{n-1}=0$.
+Otherwise $d>0$. The first index with $y_i\ge j+1$ is
+\[
+ t_j=\left\lfloor\frac{mj+m-e+d-1}{d}\right\rfloor
+ \qquad(0\le j<L).
+\]
+Writing $T_0,T_1,T_2$ for the corresponding three moments of $t_j$,
+summing by levels gives
+\[
+ nL-T_0,\qquad \binom n2 L-(T_2-T_0)/2,\qquad
+ nL^2-2T_1-T_0.
+\]
+The successive moduli follow the Euclidean algorithm. After reduction,
+lengths never increase and the initial inputs are polynomial in $h$,
+so the integer sizes remain $O(\log h)$ bits. Finally the abscissas
+are already ordered. A stack scan with exact cross products of the
+rational coordinates gives the upper hull in linear time in the list
+length.
+
+\begin{theorem}[First contact after saturation]\label{thm:skip-asymptotic}
+Fix an integer $s\ge6$. Let $a\to\infty$ through integers,
+$h=sa+1$ and $\gamma=a/h$. The positive-residue record indices are
+$q_j=sj+1$ for $0\le j<a$. Starting at the point for $q_0=1$
+and moving toward smaller excess, let $J$ be the first positive
+index $j$ for which the record point lies on the upper envelope,
+counting any contact in the interior of an edge. Then
+\[
+ J\sim\sqrt{(1-1/s)a}
+     \sim\frac{\sqrt{s-1}}{s}\sqrt h .
+\]
+Thus $J-1$ consecutive records lie strictly below the envelope.
+\end{theorem}
+
+\begin{proof}
+At $q_j$, the residue is $a-j$. For $1\le k<s$ the residues
+at $q_j+k$ are $a-j+ka$, larger and still below $h$.
+This proves the record list up to the minimum residue one.
+Write $F_j=q_jd_\gamma(\sigma_{q_j})$, so that
+$F_0=\lfloor h^2/4\rfloor/h^2$. The abscissa of record $j$
+is $\delta_{q_j}=\gamma-j/q_j$.
+By the record hull formula, the first supporting segment is determined
+by the smallest secant slope from the point for $q_0$ to the other
+candidates. The slope to record $j>0$ is
+\[
+ \frac{F_0-F_j/q_j}{j/q_j}
+ =sF_0-\frac{F_j-F_0}{j}.
+\]
+Include the origin by taking $j=a$, $q_a=h$ and $F_a=0$.
+Thus $J$ is the smallest minimizer of
+$L_j=1/4-(F_j-F_0)/j$, provided that a positive record wins.
+
+For $1\le j<a$ set
+\[
+ X_j=\frac{(sj+1)(a-j)}{h}
+     =j+\frac{a-sj^2-2j}{h}.
+\]
+This concave quadratic is at least $1-s/h$ by the endpoint values.
+Lemma~\ref{lem:record-convolution} gives
+$F_j\le X_j/4+1/12+O_s(1/a)$ uniformly, including $X_j<1$.
+Consequently
+\[
+ L_j\ge
+ \frac{F_0-a/(4h)-1/12-O_s(1/a)}{j}+\frac{sj+2}{4h}.
+\]
+The numerator in the first term tends to $1/6-1/(4s)>0$.
+For $j$ nearest $\sqrt a$, the same lemma gives
+$F_j=X_j/4+O_s(1/X_j)$ and $L_j=O_s(a^{-1/2})$.
+In particular $L_a=1/4+F_0/a$ cannot win for large $a$, and all
+minimizers have $t=j/\sqrt a$ in a fixed compact subinterval of
+$(0,\infty)$. On any such interval $X_j$ tends uniformly to infinity,
+so
+\[
+ \sqrt a\,L_j=\frac14\left(t+\frac{1-1/s}{t}\right)+o(1)
+\]
+uniformly. The function on the right has the unique minimizer
+$t=\sqrt{1-1/s}$. The mesh is $1/\sqrt a$, giving the claimed limit
+even if several records are collinear.
+\end{proof}
+
+\paragraph{Finite matrices.}
+For $0<j<J$, the supporting chord at $\delta_{q_j}$ uses mass
+$(1-j/J)/q_j$ on $\sigma_1$ and $jq_J/(Jq_j)$ on $\sigma_{q_J}$.
+These weights sum to one and give the required mean excess.
+With $N$ possible misses the common cap is
+$V=(1-j/q_j)/N$. Use
+\[
+ \frac{N(J-j)}{J(q_j-j)}
+\]
+rows of mass $V$ carrying $\sigma_1$ and the remaining rows
+of mass $Vq_J/(q_J-J)$ carrying $\sigma_{q_J}$ whenever the count is
+integral. These rows attain the envelope, strictly improving on
+$\sigma_{q_j}$ alone. For instance, $n=2J(q_j-j)$ makes
+$N=\binom n2$ divisible by $J(q_j-j)$. A common multiple of these
+choices of $n$ works simultaneously for every skipped record.
+These angles lie below $1/6$ and occur with equal target and output ranks, by the continuous formula in Section~\ref{sec:matrix}. Only on its unclipped branch can one simply take $\varepsilon=2\sin(\pi\gamma)$.
+
+\paragraph{A small example.}
+At $\gamma=6/37$ the first three records have
+$(q,r)=(1,6),(7,5),(13,4)$. Summing the absolute centered heights
+in Lemma~\ref{lem:record-convolution} gives respectively
+$q\,37^2 d_\gamma(\sigma_q)=342,438,552$.
+At $\delta_7=5/259$, the mixture with masses $1/14$ and $13/14$
+on $\sigma_1$ and $\sigma_{13}$ gives
+$447/(7\cdot37^2)>438/(7\cdot37^2)$.
+For $n=9$, three rows have mass $1/42$ and the other $33$
+have mass $13/462$. This strict comparison alone does not require
+knowing which chord supports the entire envelope.
+
+\begin{center}
+\begin{tikzpicture}[x=1.24cm,y=0.0108cm,font=\small]
+\foreach \y in {350,450,550} {
+  \draw[ink!15] (0,\y)--(5.1,\y);
+  \node[left,ink] at (0,\y) {\y};
+}
+\draw[ink!50] (0,612)--(0,309)--(5.15,309);
+\draw[sea,thick] (0,342)--(2,552)--(3,582)--(4,498)--(5,342);
+\foreach \x/\y/\q in {0/342/1,1/438/7,2/552/13,3/582/19,4/498/25,5/342/31}{
+  \node[below,ink] at (\x,305) {\q};
+  \fill[sea] (\x,\y) circle (2pt);
+}
+\fill[rust] (1,438) circle (2.5pt);
+\draw[sea,fill=white] (1,447) circle (2pt);
+\draw[rust] (1,438)--(1.52,381);
+\node[right,rust] at (1.52,381) {438};
+\node[below,ink] at (2.5,259) {Orbit length $q$};
+\node[anchor=west,align=left,text width=6.45cm,ink] at (5.65,432) {At $6/37$, the seven-point record falls below the chord. The vertical scale is $q\,37^2 d_\gamma(\sigma_q)$. The chord has height $447$ at $q=7$. Multiplying a supporting line by $q$ preserves its comparisons because $q\delta_q=(37-q)/(6\cdot37)$ on this family.};
+\end{tikzpicture}
+\end{center}
+
+\section{Irrational angles and rigidity of the contact laws}
+
+Let $\gamma$ now be irrational. The only invariant law is uniform probability $U$ since the rotation generates a dense group. In this section write $D(\mu)=W_1(\mu,U)$, $t(\mu)=\gamma-e(\mu)$ and $p_q=\lfloor q\gamma\rfloor$. The record remainder $r_q$ is a fraction in turns. Define
+\[
+ G(z)=\int_{-1/2}^{1/2}|z-s|\,ds
+ =\begin{cases}z^2+1/4,& |z|\le1/2,\\ |z|,& |z|\ge1/2.\end{cases}
+\]
+
+\begin{theorem}\label{th:irr}
+On $[0,\gamma]$ the graph of $H$ is the upper boundary of the convex hull of the origin and the record points below. Their heights satisfy
+\[
+ (\delta_q,D(\sigma_q)),\qquad
+ D(\sigma_q)=\frac1{q^2}\sum_{j=0}^{q-1}
+     G\bigl((j-(q-1)/2)r_q\bigr).
+\]
+Only points on the upper boundary contribute. For $0<\delta<\gamma$, a feasible $\mu$ attains $D(\mu)=H(\delta)$ if and only if $\delta=\delta_q$ for a record point on that boundary and $\mu$ is a translate of $\sigma_q$. This includes collinear record points on a supporting segment.
+\end{theorem}
+
+\subsection*{Orbit distances and their optimal tests}
+
+For a lift of a distribution function $F$ with $F(x+1)=F(x)+1$ write $X$ for its increasing generalized inverse. Then
+\[
+ D(\mu)=\min_m\int_0^1 |F(x)-x-m|\,dx
+       =\min_m\int_0^1 |X(s)-s+m|\,ds.
+\]
+Indeed, integration by parts against a periodic $1$-Lipschitz test $f$ gives
+\[
+ \int f\,d(\mu-U)=-\int_0^1 f'(x)(F(x)-x-m)\,dx.
+\]
+For a median $m$, choose $f'$ to be minus the sign of $F-x-m$ away from ties, with values on ties in $[-1,1]$ making its integral zero. This proves the first equality by transport duality. The second integral computes the same area between the graph of $F$ and $x\mapsto x+m$, slicing horizontally instead of vertically and identifying $(x,s)$ with $(x+1,s+1)$. More explicitly, the indicator of the region between the graphs is periodic under that simultaneous translation. Its integral over $0\le x<1$ and all $s$ equals its integral over all $x$ and $0\le s<1$ by partitioning into unit squares and translating. Atoms do not affect the area identity.
+
+For ordered lifts $X_i$ of $q$ equally weighted locations, with repetitions allowed and $X_{i+q}=X_i+1$, take $X(s)=X_i$ on $[i/q,(i+1)/q)$. It follows that the distance is convex in the ordered coordinates:
+\[
+ D=\frac1{q^2}\min_m \sum_{i=0}^{q-1}G\bigl(q(X_i+m)-i-1/2\bigr).
+ \tag{I}
+\]
+The objective is jointly convex, and the minimum in $m$ is attained. In particular, equality in convex interpolation requires equality term by term when interpolating minimizing shifts. If one summand has an argument strictly between $-1/2$ and $1/2$ at one participating endpoint, that argument must coincide at every participating endpoint, by strict convexity there.
+
+For every $q$, $t(\sigma_q)\ge p_q/q$. In fact the number of points in $[x,x+\gamma)$ is either $p_q$ or $p_q+1$, by summing
+$\lfloor j\gamma-x\rfloor-\lfloor(j-1)\gamma-x\rfloor$ over $0\le j<q$. The half-open count has average $q\gamma$, so the smaller count occurs off the finitely many boundary positions. Thus $t(\sigma_q)=p_q/q$.
+
+Fix a record $q>1$ and write $p=p_q$, $r=r_q$. Then $p>0$ and $\gcd(p,q)=1$, since a common divisor $d>1$ would give remainder $r/d$ at $q/d$. There is no rational with denominator $j<q$ in $[p/q,\gamma]$. Such a rational $n/j$ would give $0<j\gamma-n\le jr/q<r$. Thus the cyclic ordering of the first $q$ orbit points agrees with that at $p/q$, since changes require a collision. With $j_i$ the representative in $\{0,\ldots,q-1\}$ satisfying $j_i p\equiv i\pmod q$, the ordered lifts are
+\[
+ X_i=i/q+j_i r/q,\quad 0\le i<q .
+\]
+For these lifts the minimizing shift in (I) is
+$m=(1-(q-1)r)/(2q)$ by symmetry. At least one argument is strictly inside $(-1/2,1/2)$ since $r<1$, so this shift is unique. This proves the displayed distance formula. For $q=1$ the same formula gives $1/4$ directly.
+
+\begin{lemma}
+Two translates of record laws with a common optimizing $1$-Lipschitz test for $\int f\,d(\mu-U)$ coincide, including their record denominators.
+\end{lemma}
+
+\begin{proof}
+For a finite law the ties in the median formula have measure zero. An optimal $f$ therefore determines the sign of $F-x-m$ almost everywhere and hence all genuine sign changes with their directions. For the record $q>1$ just considered, each downward sign change occurs on the grid $(1/q)\mathbb Z-m$ modulo one. We show that two such changes differ by $p/q$ modulo one. Write $Q$ for the inverse of $p$ modulo $q$ in $\{1,\ldots,q-1\}$ and $\beta=q-Q$. Since $p/q<1/2$, we have $q\ge3$ and $\beta\ge2$ (otherwise $p=q-1$). The orbit indices advance by $Q$ modulo $q$, so on wraparound the location gap equals $(1-\beta r)/q>0$. Thus $\beta r<1$.
+
+A downward crossing strictly between $X_i$ and $X_{i+1}$ occurs at $(i+1)/q-m$ precisely when
+\[
+ j_i<\frac{q-1+1/r}{2},\qquad j_{i+1}>\frac{q-1-1/r}{2}.
+\]
+For $j_i=0,1$ the next indices are $Q,Q+1$ with no wraparound. Both inequalities hold, since $1/r>\beta$ and $Q=q-\beta$. The two indices $i$ in question are $0,p$. Their crossings differ by $p/q$ in lowest terms. For $q=1$ there is just one downward crossing, at the antipode. Translation of a law translates the crossings. Thus two laws sharing the same sign changes must have equal denominators, by divisibility in both directions.
+
+At fixed denominator the upward crossings form a nonempty finite subset of the orbit locations, since $F-x-m$ decreases with slope $-1$ elsewhere and has both signs. A translation preserving this set is rational modulo one because it permutes a finite set. The difference of any two distinct orbit locations is irrational modulo one. Therefore the translation is zero.
+\end{proof}
+
+\subsection*{Finite supports and maximizing laws}
+
+Fix $B>0$ and put
+\[
+ A=\max_{\mu,\ 0\le t\le t(\mu)}\{D(\mu)-B(\gamma-t)\}.
+\]
+The maximum exists by compactness and $A>0$. Indeed $r_q$ tends to zero along the infinitely many records by density. Formula (I) gives $D(\sigma_q)/\delta_q\ge 1/(4r_q)$ at records. Any maximizer has $t=t(\mu)$.
+
+On a prescribed finite set of locations, vary their probability weights together with $t$, imposing $0\le t\le$ the weight of each closed arc of length $\gamma$. This is a polytope because only finitely many subsets occur. At a vertex discard the zero weights and let $q$ be the number of remaining locations. If $t=0$, the vertex is a point mass. If $t>0$, at least $q$ different arc inequalities must be tight for the positive locations, by dimension. Their subsets are nonempty proper cyclic intervals of marks, since $t\le\gamma<1$. Positivity forbids strict containment between two tight subsets. At most one such interval starts at each mark, so all $q$ starts occur. The lifted end indices must increase strictly from one start to the next, and advance by $q$ over one period. Hence all intervals have the same size $p$.
+
+The sums on all consecutive $p$ marks coincide. If $\gcd(p,q)>1$, one could perturb the weights by a nonzero periodic vector of period $\gcd(p,q)$ and period sum zero, retaining these sums, total mass and every other inequality for sufficiently small perturbations of either sign. Thus $\gcd(p,q)=1$, and subtracting consecutive sums forces all weights to be $1/q$ with $t=p/q$. For increasing lifts with period $X_{i+q}=X_i+1$ we obtain
+\[
+ X_{i+p}-X_i\le\gamma,\qquad X_{i+p+1}-X_i>\gamma.
+ \tag{II}
+\]
+The first follows by starting an arc just after $X_i$. The second follows since a tight closed arc containing the intervening $p$ marks must exclude both neighbors. Averaging gives $p=\lfloor q\gamma\rfloor$. Conversely, the first set of inequalities suffices for feasibility at $t=p/q$, even with repeated marks: for any left endpoint choose the last index strictly before it.
+
+We prove by induction on $q$ that every vertex on a finite set attaining $A$ is a translate of a record law. The case $q=1$ holds. For the induction, a useful consequence is that no law on fewer than $q$ points can attain $A$ with $t=p/q$ reduced. Indeed, decompose its weights and $t$ into vertices on that smaller set. By convexity of $D$, all participating vertices attain $A$, and an optimal test of their mixture also optimizes each component, by linearity. The induction hypothesis and the lemma force the components to be identical, impossible for the reduced denominator $q$.
+
+Take an attaining vertex with $q>1$ positive weights, and translate to set $X_0=0$. Decompose its coordinates into vertices of the compact polytope
+\[
+ X_0=0,\qquad X_i\le X_{i+1},\qquad X_{i+p}\le X_i+\gamma,\qquad
+ X_{i+q}=X_i+1.
+\]
+All participating coordinate vertices attain $A$ at the same $t=p/q$ by (I) and feasibility. No marks at such a vertex can coincide modulo one by the preceding consequence of induction. Thus at least $q-1$ of the $p$-step inequalities are tight. All $q$ cannot be tight since $p<q\gamma$. The map $i\mapsto i+p$ modulo $q$ is one cycle. Its $q-1$ tight steps give exactly the orbit $\sigma_q$ up to translation.
+
+This orbit must itself give a vertex of the weight polytope on its support. Otherwise decompose it into weight vertices at possibly different values of $t$. Each attains $A$. Any participating vertex of full support would be uniform with $t=p/q$ by (II), and hence identical to the point being decomposed. With only smaller supports the preceding induction argument gives a contradiction. We may therefore apply both inequalities in (II) to the orbit. Rotate so the exceptional $p$-step ends at zero modulo one. Its length is $\gamma-r_q$ by summing the gaps. The next location after zero must be farther than $r_q$ by the second inequality in (II). This says exactly that $q$ is a record.
+
+Finally, equality in the convex decomposition of coordinates forces all its participating orbit vertices to agree. Indeed each such vector arises from the sorted orbit by shifting the cyclic starting index and translating to make $X_0=0$. The arguments of $G$ in (I) at the minimizing shift are therefore the corresponding cyclic permutation of the distinct values $(j_i-(q-1)/2)r_q$. Choose one participating vertex and one strictly interior argument there. Equality forces that same argument at that index for every other participating vertex. Distinctness fixes the cyclic permutation, and $X_0=0$ fixes the translation. This proves the induction. Decomposing arbitrary finitely supported attaining laws on their own supports into weight vertices and using the common-test lemma proves the same statement for every finite attaining law.
+
+\subsection*{Limit passage and the upper boundary}
+
+We give the approximation details because attainment by general laws requires more than convergence of the optimal values. Fix any attaining law $\mu$ and one of its optimal tests $f$. Pick $n$ equally spaced quantiles of $\mu$, for example the midpoints of the $n$ equal probability intervals, each with weight $1/n$. The resulting laws $\mu_n$ converge weakly to $\mu$. Their masses on every closed arc differ from those of $\mu$ by at most $2/n$, by the distribution function bound at the two endpoints, with left limits where needed. Consequently $t(\mu_n)\to t(\mu)$. Decompose each $(\mu_n,t(\mu_n))$ into weight vertices on its support. Their values of the linear functional
+\[
+ L_f(\nu,t)=\int f\,d(\nu-U)-B(\gamma-t)
+\]
+are at most $A$ and average to a quantity tending to $A$.
+
+At each stage select a vertex with $L_f$ at least the average. A sequence of weight vertices with support sizes $q\to\infty$ has $t\to\gamma$ by (II). Every weak limit has all closed arc masses at least $\gamma$. As in Section~1 this gives invariance by averaging the half-open masses and using right continuity. Irrationality now forces the limit to be $U$. Such a sequence has $L_f\to0$, which excludes it near $A>0$. Thus every limit of vertices with $L_f\to A$ has finite support. It is feasible by closedness, attains $A$ by continuity, and shares the test $f$. The finite-support result and the lemma show that all these limits are the same pair. Compactness gives a positive gap below $A$ outside any neighborhood of that pair among the vertices. The total weight there tends to zero. Testing against arbitrary continuous functions and the coordinate $t$ proves that the original $(\mu,t(\mu))$ is that pair. This establishes the assertion for every $B>0$.
+
+For clarity, the record set augmented by the origin is compact. Indeed, as $q\to\infty$ along records, $\delta_q\to0$ and $t(\sigma_q)\to\gamma$, so $\sigma_q\to U$. Each point in the set is feasible. The upper boundary of its convex hull is concave and nondecreasing, since the right endpoint has the largest possible value $1/4$. For every $B>0$ its supporting value of slope $B$ agrees with that for $\varphi$ by the result just proved. At slope zero both maxima are $1/4$. The upper boundary therefore majorizes $\varphi$ by supporting lines at interior points and equality at the endpoints. Conversely every concave majorant contains the record points on or below its graph. This gives $H$.
+
+Only a point mass can have distance $1/4$: express a law as the mixture of point masses at locations sampled from that law and use an optimal test. Equality forces that test to optimize almost every such point mass, and the lemma at $q=1$ then forces a single location. The compact convex hull thus has height strictly below $1/4$ for $\delta<\gamma$. Every interior supporting slope is positive by comparison with the right endpoint, and its intercept is positive by the record ratios above. A law with $D(\mu)=H(\delta)$ and $t(\mu)\ge\gamma-\delta$ must therefore maximize the corresponding supporting functional with $t(\mu)=\gamma-\delta$. This proves the theorem.
+
+\paragraph{Comparison by rational approximation.}
+The envelope formula alone also follows from the rational formula. Take reduced rationals $\gamma_n=a_n/h_n$ tending to $\gamma$ from above. A law feasible at $(\gamma,\delta)$ is feasible at $(\gamma_n,\delta+\gamma_n-\gamma)$. Its distance to $U$ exceeds its distance to the nearest $\gamma_n$-invariant law by at most $1/(4h_n)$, since convolving any such invariant law with the centered uniform interval of length $1/h_n$ gives $U$. Here $h_n\to\infty$. At the indicated argument the rational upper hull is a mixture of at most two record points, allowing the origin. Along a subsequence, bounded record denominators stabilize and give records for $\gamma$ by strict inequalities. Their laws and distances converge to the corresponding irrational ones. For denominators $q_n\to\infty$, every weak limit of the orbit laws is invariant under rotation by $\gamma$: for each continuous test, translation by $\gamma_n$ changes the integral by at most twice its supremum norm divided by $q_n$, and translation by $\gamma_n$ converges uniformly on that test to translation by $\gamma$. The limit is $U$, and these points tend to the origin. Taking subsequential limits gives the upper bound by the irrational record hull. The lower bound follows directly from orbit feasibility. This argument concerns values only.
+
+\paragraph{Finite attainment.}
+For $N$ rows and $0<\delta<\gamma$ let $V=(1-\gamma+\delta)/N$. Give the rows masses $s_j\ge0$ summing to one, and impose $s_j(1-t(\mu_j))\le V$. Consider the weighted objective $\sum_j s_jD(\mu_j)$. Choose a supporting line $A+B x$ of $H$ at $\delta$ and let $\mathcal C$ be the record denominators on the line. This set is finite since $A>0$ and the record points accumulate only at the origin. For the positive rows,
+\[
+ \sum_j s_jD(\mu_j)
+ \le A+B\sum_{j:s_j>0}s_j(\gamma-t(\mu_j))
+ \le A+B\bigl(\#\{j:s_j>0\}\,V-(1-\gamma)\bigr)
+ \le H(\delta).
+\]
+Since $B>0$, equality requires all rows positive, all caps tight, and all laws maximizing the supporting functional. It is therefore equivalent to the existence of integers $n_q\ge0$ satisfying
+\[
+ \sum_{q\in\mathcal C} n_q=N,\qquad
+ \sum_{q\in\mathcal C} n_q\,\frac{V}{1-\gamma+\delta_q}=1.
+\]
+Indeed use $n_q$ translates of $\sigma_q$ with the indicated mass. At a single contact equal masses suffice. On an open segment with exactly two record contacts the condition fixes the two counts uniquely and tests their integrality.
+
+\paragraph{A finite certificate at any given positive excess.}
+For an irrational angle the list is infinite, but a finite prefix suffices for any fixed $0<\delta<\gamma$. This statement assumes exact comparisons in the input parameters. It gives no uniform bound on the precision needed for a numerical input.
+
+Indeed $G(z)\le1/4+|z|$ gives
+\[
+ D(\sigma_q)\le\frac1{4q}
+    +\frac{\lfloor q^2/4\rfloor}{q^2} r_q
+ \le\frac1{4q}+\frac{r_q}{4}.
+\]
+Build the hull through record $Q$, including the origin and the one-point law. Pick any line $A+B x$ supporting this finite hull at $\delta$. If
+\[
+                     A>\frac{1}{4Q}+\frac{r_Q}{4},
+\]
+no later record can reach that line. Thus the finite value is the true $H(\delta)$ and the list of contacts on this line is complete. The strict inequality certifies the finite-row count test as well.
+
+This procedure terminates. All these slopes lie in $[0,1/(4\delta)]$ by comparison with the right endpoint and the origin. Since $D(\sigma_q)/\delta_q$ is unbounded along records, choose a record with
+$D(\sigma_q)>\delta_q/(4\delta)$. Once included, it gives a fixed positive lower bound on every such intercept $A$. The stopping threshold tends to zero. This gives a way to certify values for exact data, for example in an ordered real algebraic number field.
+
+\section{When the grid maximizers are single orbits}\label{sec:rigid}
+
+For most rational angles the interval calculation in Theorem~\ref{th:cap} simplifies to a count of records. We first treat all but two denominator families.
+
+\begin{theorem}[Rigidity of positive-intercept contacts]\label{th:rigid}
+Let $0<a/h<1/2$ be reduced. Assume $a\le2$ or $h\ge2a+3$.
+Suppose $A+Bx$ supports $H$ from above with $A,B>0$.
+Every maximizing grid law for $D(w)-B e(w)$ is a translate of a
+single record orbit law. Consequently
+\[
+ \mathcal C_B=\{\delta_k:\ k<h\text{ a record},\
+             d_\gamma(\sigma_k)=A+B\delta_k\}.
+\]
+In particular $S_N(\delta)=H(\delta)$ on this face precisely when
+there are nonnegative integer counts $n_k$ on these contacts with
+\[
+ \sum_k n_k=N,\qquad V\sum_k\frac{n_k}{c+\delta_k}=1 .
+\]
+On the initial segment through the origin, mixing its other endpoint
+with the uniform law already gives equality for a single row. Indeed mixing a grid law with uniform grid weights scales both its centered heights and its excess by the same factor.
+\end{theorem}
+
+The proof has two steps. First we exclude simultaneous optimality of
+different record orbits for the same linear form. Then we show that
+a nonorbit pattern cannot slide to a record orbit at constant cost.
+We use $r=[ka]_h$ for an integer residue, so $\delta_k=r/(kh)$.
+
+\paragraph{Heights and rises.}
+For a set of $k<h$ distinct grid marks $S$, use heights $D_0=0$ and
+\[
+             D_{t+1}-D_t=h{\bf1}_S(t)-k .
+\]
+Their sum of absolute deviations from a median is $kh^2$ times
+the distance of the uniform law on $S$. For a record let
+$S=\{[ja]_h:0\le j<k\}$. Its block of $a$ positions ending at $t$
+contains $\lfloor ka/h\rfloor+{\bf1}_{[t]_h<r}$ marks by telescoping.
+Consequently
+\[
+  D_{t+a}-D_t=h{\bf1}_{[t+a-1]_h<r}-r,\qquad
+  D_{ja}=-rj\quad(0\le j<k).
+\]
+Indeed $[(j+1)a]_h>r$ for $j<k-1$. Likewise
+\[
+       D_{1-a+i}=r-k-ki,\qquad D_{1+i}=h-k-ki
+                           \quad(0\le i<r).
+\]
+Here none of $1-a,\ldots,r-1-a$ is a mark by the record condition.
+Reflection of the marks about $(k-1)a/2$ shows that
+$D_t+D_{1+(k-1)a-t}=h-k-(k-1)r$. Thus a median is
+\[
+                    M=\tfrac12\bigl(h-k-(k-1)r\bigr).
+\]
+
+Let $U$ be any choice of $\lfloor h/2\rfloor$ highest positions.
+It contains all positions strictly above $M$ and none strictly below.
+An ordinary rise is a site $t\notin U$ with $t+1\in U$.
+Every such site has the form $ja$ with $0\le j<k$. The condition
+\[
+                      |2j-k+1|r<h-k
+\]
+forces a rise, while a rise requires the weak inequality.
+Thus the indices $j$ of the rises form an interval, with only the
+two boundary decisions potentially tied. For rises in step $a$,
+the sites are $1-a+i$ and the corresponding condition is
+$|2i-r+1|k<h-r$, $0\le i<r$. Each interval is nonempty since
+both steps generate the circle and $U$ is nonempty and proper.
+The two interval centers are therefore
+\[
+                (k-1+\epsilon)/2,\qquad (r-1+\eta)/2,
+                 \qquad \epsilon,\eta\in\{-1,0,1\}.
+\]
+
+\begin{lemma}[Unique orbit for a signed partition]\label{lem:rigidtop}
+Under the hypotheses on $a,h$ in Theorem~\ref{th:rigid}, two
+translated positive-residue record orbits that maximize the same
+supporting objective and admit a common choice of top and bottom sets $U,L$ coincide.
+\end{lemma}
+\begin{proof}
+First take $a\ge3$. Write $(k,r),(l,s)$ for the records, $k\le l$.
+Translate the first to start at zero, and write $z$ for the start
+of the second. The two ordinary rise intervals have equal lengths
+and the same sites. A proper interval in a cyclic order has a
+unique start, so comparing their initial indices, and then doing
+the same in step $a$, gives
+\[
+ z\equiv a\,\frac{k-l+\epsilon-\epsilon'}2
+   \equiv \frac{r-s+\eta-\eta'}2\pmod h .
+\]
+Both quotients are integers, as the respective interval lengths agree.
+Doubling gives $a(\epsilon-\epsilon')\equiv\eta-\eta'\pmod h$.
+Since $3\le a$ and $2a+2<h$, both differences vanish.
+In particular two copies of the same record must have $z=0$.
+For distinct records the midpoint $((k+l)/2,(r+s)/2)$ belongs to
+the lattice $y\equiv ax\bmod h$, and the shorter orbit is centered
+inside the longer one in step-$a$ order.
+
+We show that this midpoint is a record. Consecutive positive records
+$(k,r),(l,s)$ satisfy $lr-ks=h$. Indeed the open rectangle
+$0<x<l$, $0<y<r$ has no lattice point. If the determinant exceeded
+the lattice covolume $h$, the half-open parallelogram of the two
+vectors would contain a nonzero lattice point. Both vectors are
+primitive in this lattice by the record condition. Hence both
+coefficients are strictly between zero and one. Complementing the
+coefficients if needed gives a point in the triangle with coefficient
+sum at most one, inside the forbidden rectangle.
+
+At a bend, meaning a change of step, write the three consecutive records as
+$(K-d,R+f),(K,R),(K+d',R-f')$. Then
+$h=dR+fK=d'R+f'K$. The difference $(d'-d,f-f')$
+is an integer multiple of the primitive vector $(K,R)$.
+It cannot be a negative multiple since $0<d<K$ and $d'>0$,
+and it is nonzero at a bend. Thus $f\ge R+1$ and
+$h\ge KR+K+R$.
+
+Along the records, $(h-k)/r$ is nondecreasing and $(h-r)/k$
+nonincreasing. For consecutive records the respective forward
+increase and forward decrease are $h(r-s-1)/(rs)$ and
+$h(l-k-1)/(kl)$. At a bend $(K,R)$ the first ratio exceeds $K$
+and the second exceeds $R$. By the strict rise tests, every record
+at or after the bend has at least $K$ ordinary rises, while every
+earlier one has fewer. Similarly every record at or before the
+bend has at least $R$ step-$a$ rises, while every later one has
+fewer. The two compatible records therefore lie on a single
+straight run. The consecutive steps on a run are equal by the
+determinant identity, and each is primitive since adjacent records
+form a lattice basis. Hence the lattice midpoint is itself a record.
+
+Split the sum of the two orbit indicators into the sum of the
+indicators of the first and last $(k+l)/2$ sites of the longer
+orbit. The two new orbits are translates of the midpoint record.
+Use the common signed form $\sum_{i\in U}D_i-\sum_{i\in L}D_i$.
+For the first two records its sum equals
+$h^2(k+l)A+hB(r+s)$, the sum of the supporting bounds.
+The sum is unchanged on the two new orbits by linearity in the
+indicators, and the sum of their bounds is the same by the midpoint
+formula. Thus both new orbits maximize with the same signed form.
+Their starts differ by $(l-k)a/2\not\equiv0\bmod h$, contradicting
+uniqueness for a fixed record.
+
+For $a=1$ there is only the one-point orbit, whose heights are
+strictly ordered and whose top set has one ordinary rise. For $a=2$
+the only positive records have lengths $1$ and $(h+1)/2$. The latter
+has at least two ordinary rises by the strict test for $h\ge7$, the former one. When $h=5$ the three-mark heights in order are $0,2,-1,1,-2$, with two rises.
+For a fixed length the two offset differences in the congruence
+above are even, so $2(\epsilon-\epsilon')\equiv\eta-\eta'\pmod h$
+forces both to vanish since $h$ is odd and at least five.
+\end{proof}
+
+\begin{lemma}[Strict final slide]\label{lem:rigidslide}
+For a record orbit of length $k>1$ and residue $r\ge2$,
+moving a nonempty proper suffix in orbit order one site backwards
+in ordinary order strictly decreases its distance.
+\end{lemma}
+\begin{proof}
+Let $k>1$ be a record, $r=[ka]_h\ge2$, and move the first $b$
+marks of $0,a,\ldots,(k-1)a$ one cell right, $0<b<k$.
+Use the heights $D_t$ and median $M$ above. A right shift of mark $ja$
+lowers the height at $ja+1$ by $h$, leaving the others fixed up
+to a common additive constant. Alternatively, after a global rotation,
+we can move the complementary suffix one cell left, raising the height
+at each corresponding mark by $h$. Reversing the suffix indices gives
+the same cost changes as for a prefix of its length, since
+$D_{(k-1-j)a}-M=-(D_{ja+1}-M)$.
+
+Choose the shorter operation, of length $m=\min(b,k-b)$.
+Ignoring the common additive constant, evaluate the sum of absolute
+deviations at the old median. The change is the sum for $0\le j<m$ of
+\[
+ |H_j-h|-|H_j|,\qquad
+ H_j=D_{ja+1}-M=\frac{h-k+r(k-1-2j)}2>0 .
+\]
+Each term equals $\max(-h,k-r(k-1-2j))$ and is at most
+$k-2(k-1-2j)$ since $h>k$, $r\ge2$ and $k-1-2j>0$.
+The sum is at most $m(2m-k)\le0$, strictly negative unless
+$r=2$ and $m=k/2$. Minimizing over the center can only improve
+this upper bound.
+
+In the exceptional case use the prefix operation. Now $0<H_j<h$
+for all moved marks, so $m$ strictly positive centered heights become
+strictly negative. The congruence $D_t\equiv-kt\pmod h$ shows there
+are at most $\gcd(k,h)\le2$ ties at $M$, since this divisor divides $r$.
+Before the move the numbers on the two strict sides of $M$ were equal.
+Also $k\ge3$ since $k>1$ is a record and $a/h<1/2$.
+Thus $m\ge2$ and after the move more than half the heights are
+strictly below $M$. The old center is no longer a median and minimizing
+strictly decreases the sum. In every case the shifted law has strictly
+smaller distance than the orbit.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:rigid}]
+We show by induction on $k$ that every optimal simple cycle of
+Lemma~\ref{lem:flow} with $k$ forward edges gives a record orbit.
+The all-forward cycle has zero excess and zero cost, excluded by
+$A>0$. A single forward edge gives the first record.
+
+For a simple cycle let $p=\lfloor ka/h\rfloor$ and $r=[ka]_h$.
+The minimum block count is $p$ by the exact excess $r/(kh)$
+in Lemma~\ref{lem:flow}. If $p=0$, the next forward step must start
+at the same tail by the displacement calculation below, so $k=1$.
+Its $r$ backward edges occur in runs after each forward step.
+In increasing lifts of the forward tails, the next forward tail
+reached from $X_i$ is the last mark at or before $X_i+a$: no
+backward run can pass another forward tail in a simple cycle.
+The resulting displacement is at least $X_{i+p}-X_i$ by the
+block constraint. Summing over all marks gives $ka-r=ph$,
+exactly the sum of these lower bounds. Thus the next index is
+always $i+p$ cyclically. In particular $\gcd(k,p)=1$ and $k=2$
+is impossible because $\gamma<1/2$.
+
+Apply the slides of Lemma~\ref{lem:slide} at fixed excess $r/(kh)$.
+Every resulting optimum has this exact excess, since $B>0$.
+We claim that each still consists of distinct marks and gives an
+optimal simple-cycle law. Indeed, if its circulation has an optimal
+component using $k$ forward tails, those are all the marks and
+the claim follows. Otherwise every participating component has
+fewer than $k$ forward tails. By induction these components are
+record orbits. A signed form maximizing their mixture maximizes on
+each, so Lemma~\ref{lem:rigidtop} makes them identical. Their common
+length $l<k$ would satisfy $p/k=\lfloor la/h\rfloor/l$, contrary to
+$\gcd(k,p)=1$.
+
+Hence the slide argument in Theorem~\ref{th:hull} reaches a record
+orbit with no collisions. If a slide was needed then $r\ge2$,
+since for $r=1$ all but one of the steps $i\mapsto i+p$ are tight
+and the graph is already connected. Up to a common translation,
+the penultimate configuration is obtained by moving a nonempty
+proper subset of the final orbit one site backwards. The first
+$k-1$ consecutive orbit steps are tight in the final configuration.
+If their initial mark moves backwards, the terminal mark must also
+move backwards to retain the span bound. Thus the moved set is a
+suffix, contradicting Lemma~\ref{lem:rigidslide}.
+
+Finally any maximizing grid law splits into optimal cycles with a
+common signed form. They agree by the induction and
+Lemma~\ref{lem:rigidtop}. The grid reduction preserves both excess
+and cost on a positive-slope supporting line. The contact and count
+statements now follow from Theorem~\ref{th:cap}.
+\end{proof}
+
+\section{The exceptional intervals}\label{sec:except}
+
+\begin{theorem}[All rational contacts]\label{th:except}
+For every reduced $0<a/h<1/2$ and every supporting line
+$A+Bx$ with $A,B>0$, the contacts are the record points on the
+line, with just the following addition. If
+\[
+      h=k(k+2)=2a+1,\qquad k\ge3\text{ odd},
+\]
+the line through the record points of lengths $k$ and $k+2$
+also contains the one-point law and supports $H$. On this line
+the contact set is exactly
+$[\delta_{k+2},\delta_k]\cup\{\delta_1\}$.
+Every maximizing grid law on a positive-intercept, positive-slope face
+is a translated record orbit, with only the following additional laws
+on the exceptional face. These are mixtures of the two indicated orbits, nested
+with a common first or last site in orbit order.
+\end{theorem}
+
+\begin{proof}
+We use the rises of Lemma~\ref{lem:rigidtop}. Call two optimizing
+orbits compatible if they share a maximizing signed partition.
+Only $h=2a+1$ and $h=2a+2$ with $a\ge3$ need consideration.
+In the latter case $a$ is odd and the positive records are precisely
+the odd $k\le a$, with $r=a+1-k$. The even indices preceding them
+have residues $h-k>a$. Both rise tests have even left side and odd
+right side, so neither permits ties. The offset differences therefore
+vanish and the earlier proof applies.
+
+\emph{Possible lengths when $h=2a+1$.}
+The positive records are all odd $k<h$, with
+$r=(h-k)/2$, on a single straight run.
+For a fixed length the two offset differences are even and
+$2a\equiv-1\bmod h$, so both vanish and the translation is unique.
+Since $k$ and $l$ are odd, the ordinary offset difference
+is even by the length of the rise interval. For distinct compatible
+lengths $k<l$ the zero differences
+are impossible by the midpoint argument of Lemma~\ref{lem:rigidtop}.
+The ordinary offset difference must therefore be $\pm2$,
+and the step-$a$ offset difference is $\mp1$.
+As the step-$a$ offset difference is odd, the two residues
+have opposite parity. In particular $l=k+2b$ with $b$ odd. The longer orbit extends the
+shorter by $b-1$ and $b+1$ sites in step-$a$ order.
+If $b>1$, split the sum of their indicators into the first and last
+segments of the longer orbit of lengths $k+b-1$ and $k+b+1$, ordered
+to keep the overlap exactly the shorter orbit. These odd lengths
+are records. By linearity and equality of the summed supporting
+bounds both are compatible with the originals.
+One has the same residue as $k$ modulo four and is strictly longer,
+which we have just excluded. Thus $l=k+2$.
+The two orbits share a start or an end. Reflection interchanges the upper and lower sets and lets us
+assume a common start at zero. A one-point law cannot occur here,
+since it has just one possible ordinary rise and no offset.
+
+\emph{Matching the signs.}
+Write $k=2m+1$, $m\ge1$, $r=(h-k)/2$.
+The marks in ordinary order occupy $[-m,0]$ and $[r+1,a]$
+modulo $h$. Use signed heights $D_t-M$ as before.
+There is a central tie at $\tau_k=(m-1)a$, the same site as
+$(m+1)a+1$ modulo $h$. Of the two possible boundary rises $j=m-1,m+1$, exactly one
+occurs. The former occurs when the central tie belongs to the lower
+side of the cut and the latter when it belongs to the upper side.
+The forced ordinary rises for the two laws
+are $ma$ and $(m+1)a$ respectively. Both must therefore be rises
+for their common top set, and also for the complement of their
+common bottom set. Hence $\tau_k$ belongs to the top set and
+$\tau_l=ma$ to the bottom set. Neither is the unique omitted site.
+
+On the first descending run, at $t=1+j$, $0\le j\le r$, the
+signed heights are
+\[
+                r(m+1)-kj=k(P_k-j),\qquad
+                P_k=\frac{r(m+1)}k .
+\]
+The other descending run is its reflection in the involution
+$t\mapsto 1+(k-1)a-t$, with signs reversed. On the two increasing
+runs the only possible zero is the central tie by the rise formula.
+The omitted site must have zero height for each law. Hence $P_k$
+is an integer and $k\mid r$. Likewise $l\mid(r-1)$, whence
+$kl\mid h$ by coprimality. Now
+\[
+                  P_k-P_l=\tfrac12+\frac{h}{2kl}.
+\]
+An integer strictly between them would give opposite strict signs
+on the overlapping descending runs. Such an integer exists if
+$h>kl$ and is in the overlap since $P_k\le r-1$.
+We conclude $h=kl$.
+
+Conversely when $h=kl$, $P_k=P_l+1$. The ties on the second
+descending runs coincide because the two reflecting constants
+$1+(k-1)a$ and $1+(l-1)a$ differ by $2a\equiv-1\bmod h$
+and the first descending ties also differ by one.
+Omit this common site. Assign $\tau_k$ to the top and the first
+descending tie for $k$ to the bottom, with the reverse assignments
+for $l$. The ordinary rises now coincide at $ma,(m+1)a$.
+The first descending cut is between $1+P_l$ and $1+P_k$ for both,
+and the second is at the omitted site. Hence the signed partitions
+agree.
+
+\emph{Checking support.}
+For any odd $z<h$ put $u=(h-z)/2$, $n=(z-1)/2$,
+$P_z=u(n+1)/z$, $\theta_z=\{P_z\}$ and
+$Y_z=zh^2 d_\gamma(\sigma_z)$.
+The two descending runs, including their endpoints, contribute
+$2\sum_{j=0}^u|u(n+1)-zj|$.
+For $z>1$ the rising interiors have lengths $n,n-1$ with centered
+heights spaced by $2u$ and contribute $u n(n-1)$ in total.
+The resulting sum also holds at $z=1$, with a shared zero endpoint.
+Using $\sum_{j=0}^u|P-j|=(P^2+(u-P)^2+u)/2+\{P\}(1-\{P\})$ for $0\le P\le u$ gives
+\[
+       8Y_z=h z(h-z)+h^2/z+h-2z+16z\theta_z(1-\theta_z).
+\]
+A supporting bound $A+Bx$ on distances corresponds to an affine
+bound $h^2 A z+hB(h-z)/2$ on these scaled heights.
+For $h=kl$ let $L$ be the line through $(k,Y_k),(l,Y_l)$.
+Since $\theta_k=\theta_l=0$,
+\[
+  8(Y_z-L(z))
+       =-\frac{h(z-k)(z-l)(z-1)}{z}
+                         +16z\theta_z(1-\theta_z).
+\]
+At $z=1$ there is equality. For the other odd indices distinct
+from $k,l$, the product $(z-k)(z-l)$ is at least eight,
+and $h(z-1)>z^2$ since $3\le z\le h-2$.
+Thus the inequality is strict. The intercept of $8L$ is
+$h^2+h(k+l+1)>0$ and its slope $h(h-k-l-1)-2$ is positive.
+This proves $A,B>0$ and supports the origin as well.
+Theorem~\ref{th:hull} now gives the asserted supporting line.
+
+\emph{Excluding additional cycles.}
+Repeat the induction of Theorem~\ref{th:rigid}. Consider the first slide from distinct marks that causes a
+collision or yields a decomposition using only smaller cycles.
+Its components must all be smaller in the collision case too.
+The one-orbit case is excluded by the reduced denominator as before.
+By induction, all components are record orbits and share a signed
+partition. Fixed-length uniqueness and the length difference of two
+leave only the nested pair above.
+Every multiplicity immediately after a unit slide is at most two,
+since every site can receive marks only from itself and one neighbor.
+Since the smaller orbit is properly nested, a positive mixture of the two gives strictly larger
+multiplicity on the smaller orbit than on the remainder.
+The two multiplicities must therefore be two and one, giving
+$k+l$ marks in total. The shorter orbit contains two adjacent ordinary sites
+since $k\ge3$ and $2a\equiv-1\bmod h$. Both sites would have to
+receive two marks. Under a rightward slide, the left site then needs
+its own mark to stay and the right site needs that same mark to move.
+A leftward slide is symmetric. With collisions excluded, the strict final slide in Lemma~\ref{lem:rigidslide} again forces optimal simple cycles to be
+record orbits.
+
+Finally, decompose any maximizing grid law into such cycles. They
+share a maximizing signed partition, so at most the two compatible
+nested orbits can participate together. Conversely every such mixture
+attains the line by the common partition, also after reflection and
+translation. A point mass cannot join that mixture since it has just
+one ordinary rise. Theorem~\ref{th:cap} gives the stated contact set.
+\end{proof}
+
+\section{Lifting contacts from a grid to the circle}\label{sec:lifts}
+
+Let $\gamma=a/h$ be reduced, $0<\gamma<1/2$, and let $T_x$ denote
+translation of a law by $x$ turns. For a supporting line $A+Bx$ a
+contact law means a probability measure $\mu$ satisfying
+$d_\gamma(\mu)=A+B e(\mu)$. We now allow arbitrary measures on the
+circle. The last positive record behaves differently from the others.
+
+\begin{theorem}[Rational contact laws]\label{th:lifts}
+Suppose $A,B>0$. For each positive-residue record $q$ on the line,
+the contact laws of excess $\delta_q$ are exactly
+\[
+ \frac1q\sum_{j=0}^{q-1}\delta^{\rm Dirac}_{x+j\gamma+\tau_j},
+ \qquad 0<\tau_{q-1}\le\cdots\le\tau_0\le 1/h,\qquad x\in\mathbb T,
+\]
+where all $\tau_j$ must be equal unless $[qa]_h=1$.
+On the exceptional line in Theorem~\ref{th:except}, with $l=k+2$,
+there are also the laws
+\[
+   \lambda T_x\sigma_k+(1-\lambda)T_y\sigma_l,\qquad
+   0<\lambda<1,\qquad x-y\in[-1/h,0]\pmod1 .
+\]
+Their excess is $\lambda\delta_k+(1-\lambda)\delta_l$.
+These lists are exhaustive.
+\end{theorem}
+
+\begin{proof}
+For a cut at $v$ write $w_i(v)=\mu((v+i/h,v+(i+1)/h])$.
+The grid reduction gives
+\[
+ d_\gamma(\mu)=h\int_0^{1/h}D(w(v))\,dv,\qquad
+ e(\mu)=\sup_v e(w(v)),
+\]
+since the blocks run through all half-open arcs of length $\gamma$.
+For a contact law the two inequalities
+\[
+ D(w(v))\le A+B e(w(v))\le A+B e(\mu)
+\]
+are equalities for almost every cut and hence for every cut by right
+continuity and cyclic relabeling. In particular the grid excess is
+constant. Conversely, maximizing projections of constant excess
+suffice. We will use this observation also when $A=0$.
+
+During one mesh of motion set
+\[
+ b_i(t)=\mu((v+i/h,v+i/h+t]),\qquad
+ w_i(v+t)=w_i(v)-b_i(t)+b_{i+1}(t),\qquad 0\le t\le 1/h .
+ \tag{L}\label{eq:cutmotion}
+\]
+The transferred masses $b_i(t)$ are nondecreasing in $t$ and lie
+between zero and $w_i(v)$. An empty initial cell fixes one transfer
+to zero, so in this case the two projections determine all transfers.
+
+\emph{Record excess.}
+Theorem~\ref{th:except} and the strictly decreasing record excesses
+fix the same orbit length $q$ at every cut. Indeed the additional
+strict mixtures on the exceptional line have excess strictly between
+two consecutive record excesses. Choose the cut $v$ up to a multiple
+of $1/h$ so that the initial marks are $[ja]_h$, $0\le j<q$.
+Every projected weight is a multiple of $1/q$. Since $q<h$, an empty
+cell and \eqref{eq:cutmotion} force every $b_i(t)$ to be zero or $1/q$.
+Thus each marked cell contains a single atom. Write $\tau_j$ for
+its offset from the left endpoint.
+
+At threshold $t$ the marks with $\tau_j\le t$ move one site left.
+They form a suffix in orbit order. Indeed the projected marks remain
+distinct and every step $ja\to(j+1)a$ for $0\le j<q-1$ was tight
+in the span inequalities of Theorem~\ref{th:hull}. Moving its initial
+mark left without the terminal one violates that inequality, as in the
+proof of Theorem~\ref{th:rigid}. This gives the stated ordering.
+If $[qa]_h\ge2$, Lemma~\ref{lem:rigidslide} excludes every nonempty
+proper suffix. If $[qa]_h=1$, moving a suffix of size $b$ replaces
+its indices $j$ by $j-q$ since $ja-1\equiv(j-q)a\pmod h$.
+The resulting indices are $-b,\ldots,q-b-1$ and still form a
+translated orbit. This also proves sufficiency, including equal
+offsets for any record.
+
+\emph{Intermediate excess on the exceptional line.}
+Every projection is now a nested pair, with the same $\lambda$
+determined by the excess. Put $k=2m+1$, $l=k+2$ and
+$S_j=\{[ia]_h:0\le i<j\}$. For a fixed start $z$ of the longer
+orbit in grid units the possibilities are
+\[
+\begin{aligned}
+ L_z&=\lambda T_{z/h}\sigma_k+(1-\lambda)T_{z/h}\sigma_l,\\
+ R_z&=\lambda T_{(z-1)/h}\sigma_k+(1-\lambda)T_{z/h}\sigma_l .
+\end{aligned}
+\]
+The second pair has a common last mark because $2a\equiv-1\bmod h$.
+Write $\alpha=\lambda/k$ and $\beta=(1-\lambda)/l$.
+Since $S_l=[-m-1,0]\cup[a-m,a]$ in ordinary grid order,
+the support has two runs of distinct lengths separated on both sides
+by $(h-l)/2\ge5$ empty sites. In each run every site has mass
+$\alpha+\beta$ except a tip of mass $\beta$, on the left for $L_z$
+and on the right for $R_z$.
+
+Over one mesh each run can enlarge only one site to the left.
+The two enlarged runs are disjoint with gaps. Each retains its
+total mass by \eqref{eq:cutmotion}. Each therefore contains exactly
+one of the two new runs, since it retains positive mass and no connected run can span a gap. The longer run has mass
+$(m+1)\alpha+(m+2)\beta>1/2$, so it stays in its own enlarged run.
+Its length fixes the new start to $z$ or $z-1$.
+Starting from $L_z$ we cannot reach $R_{z-1}$, since the new left
+tip would need $\alpha+\beta$ from a site of mass $\beta$.
+Starting from $R_z$ we cannot reach $L_z$, since the old right tip
+cannot gain mass. Thus the two possible sequences are
+\[
+ L_z\ \longrightarrow\ R_z\ \longrightarrow\ L_{z-1},
+ \qquad
+ R_z\ \longrightarrow\ L_{z-1}\ \longrightarrow\ R_{z-1},
+\]
+allowing a direct jump to the last state.
+In the first sequence the transfers are successively zero,
+$\alpha{\bf1}_{z+S_k}$ and the full initial weights. In the second
+they are zero, $\beta{\bf1}_{z+S_l}$ and the full weights.
+These vectors realize the indicated changes and are unique by
+\eqref{eq:cutmotion}. Monotonicity gives their order.
+
+Consequently each component crosses at a single offset, say
+$\tau_k,\tau_l\in(0,1/h]$. In the first sequence $\tau_k\le\tau_l$
+and $x-y=\tau_k-\tau_l$. In the second $\tau_l\le\tau_k$ and
+$x-y=-1/h+\tau_k-\tau_l$. Conversely, for the stated range of $x-y$
+the cell of $x$ is always the cell of $y$ or its left neighbor.
+Every projection is therefore a nested pair with the required
+constant excess. This proves the theorem.
+\end{proof}
+
+\subsection*{The segment through the origin}
+
+The initial segment admits a direct proof and a description of all
+its equality cases. At this slope an invariant part of the law may
+remain, and more than one circuit of the grid is possible.
+
+\begin{theorem}[Initial segment]\label{th:initial-lifts}
+Let $1\le q<h$ satisfy $qa\equiv1\bmod h$.
+Then $H(\delta)=\lfloor h^2/4\rfloor\,\delta/h$ exactly for
+$0\le\delta\le\delta_q=1/(qh)$.
+The contact laws at zero excess are the invariant laws.
+At excess $\lambda\delta_q$, $0<\lambda\le1$, the contact laws
+are exactly
+\[
+ \frac{\lambda}{q}\sum_{j=0}^{Q-1}\delta^{\rm Dirac}_{x+j\gamma+\tau_j}
+     +\left(1-\frac{\lambda Q}{q}\right)\nu,\qquad
+ Q=q+mh,\quad m\in\mathbb Z_{\ge0},\quad \lambda Q\le q ,
+\]
+where $x\in\mathbb T$, $0<\tau_{Q-1}\le\cdots\le\tau_0\le1/h$
+and $\nu$ is any invariant probability law. This parametrization need not be unique. A full circuit with equal offsets can, for example, be absorbed into the invariant part.
+\end{theorem}
+
+\begin{proof}
+Write $e=e(w)$ and use the grid heights $u_i$ with
+$u_{i+1}-u_i=w_i-1/h$. In step-$a$ order we have
+\[
+ u_{i+a}-u_i=s_i-e,\qquad
+ s_i=B_{i+a-1}-\gamma+e\ge0,\qquad \sum_i s_i=he .
+\]
+For each site $z$ choose heights $v^{(z)}$ with
+$v^{(z)}_{i+a}-v^{(z)}_i={\bf1}_{i=z}-1/h$.
+Up to an additive constant their values are $0,1/h,\ldots,(h-1)/h$.
+The grid heights thus agree with $\sum_z s_z v^{(z)}$ up to a
+constant. Taking the mean absolute deviation from a median gives
+\[
+          D(w)\le he\,\frac{\lfloor h^2/4\rfloor}{h^2}.
+\]
+For $e>0$ equality requires a single positive $s_z$. Indeed a
+maximizing signed partition for the sum must maximize each positive
+term. The top $\lfloor h/2\rfloor$ sites for each term are unique
+and form a proper interval in step-$a$ order starting at $z+a$.
+Conversely one positive term gives equality.
+
+The orbit of length $q$ has just one positive slack by the block
+count, and its translates supply every possible slack location.
+Since the step-$a$ differences determine the heights up to a constant,
+every grid equality case with $e>0$ therefore has the form
+\[
+     (1-\lambda)u_{\rm unif}+\lambda T_{z/h}\sigma_q,
+       \qquad \lambda=e/\delta_q,
+\]
+where $u_{\rm unif}$ denotes uniform grid probability.
+An unmarked site gives $\lambda\le1$. This representation is unique
+modulo $h$ in $z$, since the $q$ sites form a proper interval in
+step-$a$ order. The record hull proves the claimed extent of the
+initial segment. By the cut argument above every projection of a
+contact law at positive excess has this form with the same $\lambda$.
+For a steeper supporting line through the origin only the invariant
+laws attain equality.
+
+Choose the initial cut $v$ so that the marked indices in step-$a$
+order are $0,\ldots,q-1$, with index $j$ denoting site $[ja]_h$.
+The projections have only finitely many jumps over one mesh:
+they take finitely many values, are right continuous, and each
+coordinate has bounded variation by \eqref{eq:cutmotion}.
+At each jump write the change of the starting index as $-b\bmod h$,
+$1\le b<h$. If the old start is $p$, the transfer vector
+\[
+ c_i=\frac{\lambda}{q}\,
+       {\bf1}_{\{[ja]_h:\ p+q-b\le j<p+q\}}(i)
+\]
+produces this jump. In fact a transfer one site left from index $j$
+arrives at index $j-q$ modulo $h$. Thus the change adds the interval
+$[p-b,p)$ and subtracts $[p+q-b,p+q)$ in index units, with weight
+$\lambda/q$. This is the difference between the new and old
+length-$q$ intervals, including when $b>q$.
+
+By \eqref{eq:cutmotion} the actual vector of masses crossing at that
+instant differs from $c$ by a constant vector. The constant is
+nonnegative because $b<h$ leaves a zero coordinate of $c$.
+Remove the indicated atoms of masses $c_i$ at each jump time.
+The remaining nonnegative measure has constant projections over the
+mesh. Its transferred masses are therefore equal in every cell
+at every threshold by \eqref{eq:cutmotion}. This says that the cell
+restrictions are translates of one another, so the remainder is
+invariant.
+
+After one mesh the start has moved by one ordinary site to the left,
+or $-q$ in index units. Hence the sum of the $b$'s is
+$Q=q+mh$ with $m\ge0$. Using successive integer starts
+$p=0,-b_1,-b_1-b_2,\ldots$, the removed blocks fill
+$[q-Q,q)$ from right to left, with their offsets equal to their
+jump times. Adding $mh$ to all indices gives $[0,Q)$ with the
+ordered offsets in the statement. The removed mass is $\lambda Q/q$,
+which gives both the bound on $Q$ and the coefficient of $\nu$.
+
+Conversely, take the displayed law and move the cut from $x$ through
+one mesh. If a suffix of length $b$ has crossed, its indices
+$[Q-b,Q)$ become $[Q-b-q,Q-q)$, congruent to $[-b,0)$ modulo $h$.
+Together with $[0,Q-b)$ they give $Q$ consecutive indices. These
+make $m$ full circuits and one translated length-$q$ orbit.
+The invariant term projects uniformly. Thus every cut gives the
+required equality and excess, proving sufficiency.
+\end{proof}
+
+At slope zero the only contact laws are point masses.
+Indeed on the grid the heights for a point mass have distinct
+values spaced by $1/h$ and a unique top interval in ordinary order.
+Different point masses have different top intervals, so convexity
+and the signed partition formula exclude any nontrivial mixture.
+Every projection of a maximizing law is therefore a point mass
+by averaging and right continuity. Equation~\eqref{eq:cutmotion}
+then forces the entire mass in the initial cell to cross at a
+single threshold.
+
+\begin{corollary}[The gaps on an exceptional face]\label{cor:gaps}
+Suppose $h=k(k+2)=2a+1$ with $k\ge3$ odd. On the face $\delta_{k+2}\le\delta\le\gamma$, put
+\[
+ y=\frac1{1-\gamma+\delta}-1,\qquad
+ u=\frac{k-1}{k+1},\qquad v=\frac{k+1}{k+3}.
+\]
+Then $S_N(\delta)=H(\delta)$ precisely on
+\[
+             y\in\bigcup_{i=0}^N [iu/N,iv/N].
+\]
+The number of open gaps where $S_N<H$ is exactly
+$\min\{N,(h-3)/4\}$. In the $y$ coordinate the widest gap has length $u/N$.
+\end{corollary}
+\begin{proof}
+For the two lengths $q=k,k+2$ we have $[qa]_h=(h-q)/2$, hence $1-\gamma+\delta_q=(q+1)/(2q)$. The possible values of the transformed contact deficits are therefore $\{0\}\cup[u,v]$ by Theorem~\ref{th:except}. By Theorem~\ref{th:cap} their average must be $y$. Taking $i$ contacts in the interval gives the displayed union. The gap between intervals $i$ and $i+1$ has length $(u-i(v-u))_+/N$, and $u/(v-u)=(h-3)/4$ is an integer.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=15cm,y=0.72cm,font=\small]
+\foreach \n/\r in {1/3,3/2,6/1}{
+ \node[anchor=east,ink] at (-.016,\r) {$N=\n$};
+ \draw[ink!24,line width=1pt] (0,\r)--({2/3},\r);
+ \fill[sea] (0,\r) circle (2pt);
+ \foreach \i in {1,...,\n}{
+   \draw[sea,line width=3.7pt,line cap=round] ({\i/(2*\n)},\r)--({2*\i/(3*\n)},\r);
+ }
+}
+\draw[ink,->] (0,.38)--(.703,.38) node[right] {$y$};
+\foreach \x/\t in {0/0,1/{1/6},2/{1/3},3/{1/2},4/{2/3}}{
+ \draw[ink] ({\x/6},.45)--({\x/6},.31) node[below] {$\t$};
+}
+\end{tikzpicture}
+\caption{Attainment on the exceptional face at $7/15$. Dark intervals and the point at zero give equality. For $N=6$ the last four intervals join. Increasing $N$ moves the three remaining gaps toward zero, the point-mass end of the face.}
+\end{figure}
+\smallskip
+
+\section{The quantitative scale of phase stability}\label{sec:stability}
+
+For a fixed row count $N$, exact contact with $H$ answers only part of the question. How large is $S_N$ at an arbitrary excess? We give a uniform estimate, then a finite method that can be used even between contacts. Write
+\[
+ t_q=\operatorname{dist}(q\gamma,\mathbb Z)=\min(r_q,1-r_q).
+\]
+This two-sided distance can be much smaller than the residue used to define a lower record. For $\gamma=7/15$ and $q=2$ we have $t_q=1/15$ and $r_q=14/15$.
+
+\begin{theorem}[Arithmetic scale of phase stability]\label{thm:transport}
+For every positive integer $N$ and $0<\delta\le1$,
+\[
+ \frac{\mathcal D_\gamma(\delta)}{8}
+       \le S_N(\delta)\le \tfrac12\mathcal D_\gamma(\delta),\qquad
+ \mathcal D_\gamma(\delta)=
+ \sup_{\substack{q\ge1\\ t_q>0}}\min\left\{\frac1q,\frac{\delta}{t_q}\right\},
+\]
+where $q$ runs over integers. The lower bound holds already for equal masses and identical laws. The factor $1/8$ is best possible for every fixed $N$. The factor $1/2$ is best possible uniformly in $N$, even along triangular numbers tending to infinity. Both assertions hold for irrational angles arbitrarily close to $1/8$.
+\end{theorem}
+\begin{proof}
+Put $V=(1-\gamma+\delta)/N$. For any feasible rows let $\overline d=\sum_j s_jd_\gamma(\mu_j)$. On positive rows write $\eta_j=V/s_j-(1-\gamma)$, so $0\le e(\mu_j)\le\eta_j$ and $\sum_{j:s_j>0}s_j\eta_j\le\delta$. We use the dual formula for $W_1$ as the supremum of absolute integral differences against real $1$-Lipschitz functions.
+
+\emph{From arc masses to rotation.}
+For $\mu=\mu_j$ put $F(x)=\mu([x-\gamma,x))$ on the periodic lift. The arc constraint gives $F\ge\gamma-\eta_j$ and $\int_0^1F=\gamma$. For every periodic $1$-Lipschitz $f$, absolute continuity and integration in the other order give
+\[
+ \left|\int [f(t+\gamma)-f(t)]\,d\mu(t)\right|
+ =\left|\int_0^1 f'(x)[F(x)-\gamma+\eta_j]\,dx\right|\le\eta_j .
+\]
+Thus one rotation moves the law by at most $\eta_j$.
+
+\emph{Two comparisons with uniform measure.}
+For coprime $p,q$, $q\ge1$, write $r=|q\gamma-p|$ and assume $qr\le1$. Average rotations by $i\gamma$ over $q$ consecutive integers $i$ as close to zero as possible. From $\mu_j$ this costs at most $\eta_j\lfloor q^2/4\rfloor/q$ by telescoping. After weighting, the rotation cost is at most $\delta\lfloor q^2/4\rfloor/q$. At $r=0$ the result is invariant, so $4\overline d\le q\delta$.
+
+For $r>0$ the equally weighted orbit of any point $t$ under these rotations is within
+\[
+ c_q=\frac{1+(qr)^2/3}{4q}
+\]
+of uniform measure. Indeed, writing $\bar i$ for the mean index, use the points $t+ip/q+\bar i(\gamma-p/q)$ as centers of equal cells. The corresponding orbit point is displaced by $u_i=(i-\bar i)(\gamma-p/q)$, with $|u_i|\le1/(2q)$. Its mean distance to a uniform point in that cell is at most $1/(4q)+qu_i^2$. Average using the index variance $(q^2-1)/12$. The estimate also holds for mixtures of translated orbits. Consequently
+\begin{equation}\label{eq:gridstability}
+ 4\overline d\le q\delta+4c_q,\qquad
+ 4\overline d\le r+\frac{\delta}{r}\left(1+\frac{(qr)^2}{3}\right).
+\end{equation}
+For the second bound smooth $\mu_j$ by a centered uniform interval of length $r$ at cost at most $r/4$. Let $g=F-\gamma+\eta_j\ge0$ almost everywhere, of integral $\eta_j$. Summing over $q$ consecutive translates gives
+\[
+ \sum_{i=0}^{q-1}\bigl(g(x-i\gamma)-\eta_j\bigr)
+ =\mu_j([x-q\gamma,x))-q\gamma .
+\]
+The right side is, up to translation and sign, $r$ times the difference of the smoothed density from one. For $\eta_j>0$ the left side is $q\eta_j$ times the difference from one of the orbit average of $g/\eta_j$. This average is a mixture of translated orbits, so the smoothed law is within $q\eta_j c_q/r$ of uniform by testing against Lipschitz functions. The same holds at $\eta_j=0$ since the smoothed law is then uniform. Weighting by row masses proves the estimate.
+
+\emph{Choosing denominators.}
+Put $D=\mathcal D_\gamma(\delta)\ge\delta$ and $y=\delta/D$. Let $q$ be the least positive integer with $r=t_q<y$. Among the first $\lfloor1/y\rfloor+1$ multiples of $\gamma$, starting at zero, some two are within $1/(\lfloor1/y\rfloor+1)<y$, so $q\le 1/y$. At $r=0$ the first comparison gives $4\overline d\le D$. Otherwise $1/q\le D$ by definition. If $q=1$, $D=1$ and distance to uniform is at most $1/4$.
+
+Write $q\gamma=p+\sigma r$, $\sigma=\pm1$. For $q>1$ minimality gives $\gcd(p,q)=1$. Choose $1\le Q<q$ and $P$ with $Qp-qP=-\sigma$. Then
+\[
+ R=|Q\gamma-P|=(1-Qr)/q\le1/q\le1/2,
+\]
+so $R\ge y$ by minimality, and $\gcd(P,Q)=1$. Put $a=Q/q$, $z=qr$. Apply the first bound in \eqref{eq:gridstability} at $q$ and the second at $Q$. Since $qy\le qR=1-az$, $1/D\le q$ and $QR\le a$, they give respectively
+\[
+ \frac{4\overline d}{D}\le 2-az+z^2/3,\qquad
+ \frac{4\overline d}{D}\le 2-az+a^2/3.
+\]
+Since $\min(a^2,z^2)\le az$, the smaller bound is at most two. Using just the first comparison with $c_q\le1/(3q)$ gives the preliminary factor $7/12$.
+
+\emph{The irrational lower bound.}
+Use one law $\mu$ in every row, each of mass $1/N$. We need only bound the deficit by $\delta$.
+
+Fix $q$ with $t_q>0$. Put $c=\min(1,q\delta/t_q)$ and $U(t)=1/4-\operatorname{dist}(t,\mathbb Z)$. Use density $1+cU'(qt)$, defined almost everywhere. The deficit on any arc of the specified length is at most $c t_q/q$ by periodicity and the Lipschitz bound on $U$.
+
+For irrational $\gamma$ the only invariant law is uniform. Let $f$ be a periodic primitive of $\operatorname{sign}(U)$. Testing with $f(qt)/q$ and integrating by parts gives
+\[
+ d_\gamma(\mu)\ge \frac cq\int_0^1 |U(t)|\,dt=\frac{c}{8q}.
+\]
+Take the supremum over $q$. For rational $\gamma$ we give the grid construction after Proposition~\ref{prop:finitestability}. The finite tests use the grid projection independently of this lower bound. The sharpness examples follow that construction.
+\end{proof}
+
+If $\gamma=p/q$ is reduced and $\delta\le q^{-2}$ then $\mathcal D_\gamma(\delta)=q\delta$, since the least positive residual is $1/q$. For a badly approximable irrational, $t_q\ge c_\gamma/q$ for all $q$. This yields $\mathcal D_\gamma(\delta)\le\sqrt{\delta/c_\gamma}$. For every irrational, the denominator in the proof satisfies $1/D\le q\le D/\delta$, so $D\ge\sqrt\delta$. The definition thus handles both the denominator effect at rational angles and the possible nonuniform rates at irrational angles.
+
+\subsection{Exact grids and converging finite tests}
+Keep $V=(1-\gamma+\delta)/N$ with $0\le\delta\le1$.
+
+For integers $h\ge2$ and $0\le a\le h$, use masses $w_{ji}\ge0$ for the $N$ rows and $h$ cyclic positions, with total mass one. Put $s_j=\sum_iw_{ji}$. Require every block of $a$ consecutive positions in row $j$ to have mass at least $s_j-V$. Define
+\[
+ u_{j0}=0,\quad u_{j,i+1}=u_{ji}+w_{ji}-s_j/h,\quad
+ M_h(a)=\max_w\frac1h\sum_j\min_{z\in\mathbb R}\sum_{i=0}^{h-1}|u_{ji}-z| .
+\]
+A row's inner minimum is the sum of the largest $\lfloor h/2\rfloor$ entries minus the sum of the smallest $\lfloor h/2\rfloor$. Thus $M_h(a)$ is the largest of finitely many linear program values, one for each choice of disjoint upper and lower index sets per row. This is a finite characterization, with no claim of polynomial cost.
+
+\begin{proposition}[Finite stability tests]\label{prop:finitestability}
+Write $S=S_N(\delta)$. For $\gamma=a/h$ in lowest terms, $S=M_h(a)$ and laws supported on the grid suffice. For irrational $\gamma$, $\delta>0$ and even $h>1/\delta$, let $a=\lfloor h\gamma\rfloor$. Then
+\[
+   M_h(a)\le S\le M_h(a+1)+\frac1{4h}.
+\]
+For every integer $1\le b\le h$ the gap between the displayed bounds is at most
+\[
+                  \frac{b+1}{4h}+
+                  \frac{1}{4+b(\delta-1/h)}.
+\]
+In particular take $b=\lceil\sqrt h\rceil$. At $\delta=0$ optimal laws already give $S=0$.
+\end{proposition}
+
+\begin{proof}
+Apply the median formula of Section~2 separately to each row, with target invariance under $1/h$. For every shifted partition into $h$ cells the resulting weights satisfy the constraints at $\lceil h\gamma\rceil$, since the block length covers an arc of length $\gamma$. Integrating over the shift bounds the weighted distance to $1/h$-invariance by $M_h(\lceil h\gamma\rceil)$. Conversely, weights feasible at $\lfloor h\gamma\rfloor$ placed at grid points give feasible rows for $\gamma$. Their distances to $1/h$-invariance give the displayed objective exactly.
+
+For reduced $a/h$, invariance under $\gamma$ and $1/h$ agree. For irrational $\gamma$ the required invariant law is uniform. Every $1/h$-invariant law lies within $1/(4h)$ of uniform by coupling each uniform orbit to the cells centered at its sites, proving the two bounds.
+
+\emph{Controlling the gap.}
+Averaging the longer block constraints gives $s_j(1-(a+1)/h)\le V$, so $s_j\le 2V\le4/N$. Average an optimizer for $M_h(a+1)$ over $b$ consecutive grid shifts centered at zero. This costs at most $b/(4h)$ in the objective by the mean displacement. Each cell now has mass at most $4/(Nb)$, bounding the possible violation of the shorter constraints. Equal mass on all $Nh$ cells gives slack at least $(\delta-1/h)/N$ there. Mix in this law with weight $4/(4+b(\delta-1/h))$ to restore feasibility. The centered sums scale by the remaining weight. The objective is at most $1/4$ by comparison with uniform, so the further loss is at most $1/(4+b(\delta-1/h))$.
+\end{proof}
+
+\paragraph{The rational lower bound in Theorem~\ref{thm:transport}.}
+Let $\gamma=a/h$ be reduced. For each nonzero residue it suffices to take $1\le q<h$, since adding $h$ can only decrease the test defining $\mathcal D_\gamma$. Write
+\[
+ g=\gcd(q,h),\quad h=gd,\quad q=gQ,\qquad Qa=pd\pm f,\quad 1\le f\le d/2.
+\]
+Thus $t_q=f/d$. We construct $h$ cyclic heights $X_i$ satisfying
+\[
+ X_{i+1}-X_i\ge-Q,\qquad X_{i+a}-X_i\ge-f,\qquad
+ \min_z\sum_i|X_i-z|\ge gd^2/8.
+\]
+Indeed, take $c=\min(1,q\delta/t_q)$ and in every row use conditional masses
+$1/h+c(X_{i+1}-X_i)/(hQ)$ with row mass $1/N$. The first two inequalities give nonnegativity and the block constraint since $cf/(hQ)\le\delta$. Proposition~\ref{prop:finitestability} and the last inequality give $S_N(\delta)\ge c/(8q)$.
+
+Let $x=Qi\bmod d$ in $\{0,\ldots,d-1\}$, so each $x$ occurs $g$ times. In the plus case use $X_i=-x$. The two steps advance $x$ by $Q$ and $f$, respectively, and the median sum is $g\lfloor d^2/4\rfloor$. In the minus case the steps advance by $Q$ and $-f$. If $d$ is even, $X_i=\min(x,d-x)$ works since its median sum per period is $\lceil d^2/8\rceil$. Suppose $d$ is odd.
+
+\emph{At least one longer step.}
+Let $B\ge2$ be one of $Q,f$. For $B=Q$ use $X_i=H(x)$, and for $B=f$ use $X_i=H(-x\bmod d)$. Define $H(0)=0$ with cyclic differences $H(x+1)-H(x)=1-y_x$. Write $d=2jB+s$ with $1\le s<2B$, possible since $d$ is odd. Place mass $2B$ at $0,B,\ldots,(j-1)B$ and mass $s$ at $jB$, with zero elsewhere. These masses sum to $d$. Every $B$ consecutive cells contain at most $2B$, since distinct occupied cells have gaps at least $B$. Thus the forward step of length $B$ drops by at most $B$, and any backward step drops by at most its length.
+
+The values $H(1),\ldots,H(jB)$ are the consecutive integers from $1-(j+1)B$ to $-B$ in some order. The remaining values through $H(d)$ are the integers from $1-jB-s$ to zero. Their lengths are $L=jB$ and $M=jB+s$. Even with separate medians their total absolute deviation is
+\[
+ \lfloor L^2/4\rfloor+\lfloor M^2/4\rfloor=(d^2+s^2)/8-1/4 .
+\]
+This suffices unless $s=1$. Then the centers differ by $B-1/2>1/2$. The median intervals are disjoint, and a common integer median adds at least one.
+
+\emph{Both steps of length one.}
+Now $Q=f=1$, $a=pd-1$, and $g=q\ge2$ since $\gamma<1/2$. Put $m=(d-1)/2$. Take offsets $b_j\in\{0,1\}$ indexed modulo $g$, with $\lfloor g/2\rfloor$ ones. Set
+\[
+ X_{jd+x}=\begin{cases}
+ x+b_{j+px},&0\le x\le m,\\
+ d-x+b_{j+1},&m<x<d.
+ \end{cases}
+\]
+The unshifted heights $\min(x,d-x)$ drop by one under the ordinary step only for $x>m$, and under the $a$-step only for $1\le x\le m$. In both cases the offset stays fixed, so both bounds hold. At each $x$ the offsets permute the same list. Hence the heights are $g$ copies of the unshifted list, each translated by one of the offsets. Each list has median sum $(d^2-1)/8$ by summation and a unique integer median. For any common integer median at least $\lfloor g/2\rfloor$ copies pay at least one extra, giving the required bound.
+
+\paragraph{Why neither factor can improve.}
+In both examples take $\gamma$ irrational near $1/8$ and put $D=\mathcal D_\gamma(\delta)$.
+
+For the upper factor take $N=\binom n2\to\infty$, $q=8N-1$ and $\gamma=N/q+\kappa$ with $0<\kappa<q^{-4}$. Use a uniform eight-point grid on one row, and a uniform $q$-point grid on each other row. Give these rows respective masses $w,v$ determined by
+\[
+ w+(N-1)v=1,\qquad w(1-1/8)=v(1-N/q)=V .
+\]
+Every closed arc of length $\gamma$ captures at least the indicated fraction $1/8$ or $N/q$, so the rows meet the cap with
+$\delta=NV-1+\gamma=\kappa+w/(8q)\sim q^{-2}$, since $w\sim1/N$. For $j<q$ we have $t_j\ge1/q-q\kappa$ by coprimality. Larger indices contribute at most $1/q$, attained at $q$ for large $n$. Thus $D\sim1/q$. A uniform $j$-grid has distance $1/(4j)$ to uniform measure by coupling equal cells to their centers and testing distance to the grid. Therefore
+\[
+ \overline d=w/32+(1-w)/(4q)\sim 1/(2q).
+\]
+
+For the lower factor fix any $N\ge1$ and $b=8$, let $\gamma=(1-t)/b$ and $\delta=t/b$ with irrational $t\downarrow0$. The test at $b$ gives $D\ge1/b$. In each row $j$, $b$ consecutive arcs of length $\gamma$ leave a gap of length $t$, so almost every such gap has mass at most $t+b\eta_j$. Smooth by a centered interval of length $t$ at cost at most $t/4$. The density is bounded by $M_j=1+b\eta_j/t$. Average its rotations by multiples of $1/b$ with centered indices at further cost at most $b(\eta_j+t/b)/4$, by the one-rotation estimate and translation by the remaining $t/b$ per step.
+
+A probability density bounded by $M$ on the circle is within $(1-1/M)/4$ of uniform. Indeed the increasing quantile $Q$ of any $1$-Lipschitz test under uniform measure is $1/2$-Lipschitz. Between any two intermediate levels, each of the two paths from a minimum to a maximum spends at least the level difference in length. The largest integral gain comes from filling the highest $1/M$ fraction at density $M$, splitting ties as needed. Its gain is
+\[
+ \int_0^1 [Q(1-(1-u)/M)-Q(u)]\,du\le (1-1/M)/4 .
+\]
+For the $1/b$-invariant averaged density the bound divides by $b$, by averaging the test under these rotations and rescaling one period. The row-weighted mean of $M_j$ is at most two. By concavity of $1-1/M$ we obtain $S_N(\delta)\le1/(8b)+3t/4$. Thus the lower factor cannot exceed $1/8$ for any fixed $N$.
+
+\subsection{The two ends of the rational curve}
+
+\begin{corollary}[Endpoints of rational phase stability]\label{cor:exactphase}
+Suppose $\gamma=a/h$ in lowest terms, $0<\gamma<1/2$. Let $1\le\ell<h$ satisfy $\ell a\equiv1\pmod h$ and put $K=\lfloor h^2/4\rfloor$. For $0\le\delta\le1$, write $S=S_N(\delta)$. Then
+\[
+ \begin{aligned}
+ S&\le K\delta/h &&\text{with equality exactly when }\delta\le1/(\ell h),\\
+ S&\le K/h^2     &&\text{with equality exactly when }\delta\ge\gamma .
+ \end{aligned}
+\]
+In particular, at $\gamma=1/h$ the full curve is $S=(K/h^2)\min\{h\delta,1\}$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{th:initial-lifts} gives the first inequality for $H$ and the exact range of equality. Every point in that range has a contact law, so equal rows attain it. For the second bound the largest grid cost is the point-mass cost $K/h^2$, by convexity and the grid median formula. The slope-zero characterization in Section~\ref{sec:lifts} shows that every positive row must be a point mass to attain this maximum. Such a row has mass at most $V$. The rows can carry unit mass exactly when $NV\ge1$, or $\delta\ge\gamma$.
+\end{proof}
+
+For instance, at $\gamma=1/7$ the distance grows with slope $12/7$ up to $\delta=1/7$ and stays at $12/49$ thereafter. For $a>1$ both inequalities are strict between the stated endpoints.
+
+There is also a direct extremizer for the linear range. Give every row mass $1/N$ and use in each row a mixture of uniform measure with weight $\ell h\delta$ on the uniform $\ell$-point grid. Every closed arc of length $\gamma$ contains at least $\lfloor\ell\gamma\rfloor$ grid points, and $\ell\gamma-\lfloor\ell\gamma\rfloor=1/h$. Thus the deficit is at most $\delta$. For $u=\lfloor h/2\rfloor/h$ put $f(t)=u-u^2-\min\{u,\operatorname{dist}(t,\mathbb Z)\}$. Its mean vanishes by integration. The derivative is $1$ and $-1$ on two intervals of length $u$ and zero elsewhere almost everywhere. Hence the orbit average under $1/h$ has derivative zero almost everywhere and, by absolute continuity, vanishes identically. Hence $f(\ell t)/\ell$ is a $1$-Lipschitz test vanishing in mean under every $\gamma$-invariant law. The mixture gives $h\delta(u-u^2)=K\delta/h$.
+
+\begin{corollary}[Two positive records]\label{cor:two-records}
+Suppose $\gamma=a/h$ with $h=qa-1$, $a\ge2$ and $q\ge3$. Put $m_0=\lfloor h/2\rfloor$ and $K=m_0(h-m_0)$. Then
+\[
+ H(\delta)=\frac{K}{h^2}\min\{h\delta,\ 1-(q-1)(\gamma-\delta),\ 1\}.
+\]
+Strictly between $\delta_0=1/(qh)$ and $\gamma$, the finite value $S_N(\delta)$ equals $H(\delta)$ if and only if
+\[
+ \frac{N(q-1)(\gamma-\delta)}{1-\gamma+\delta}\quad\text{is an integer.}
+\]
+\end{corollary}
+\begin{proof}
+The only positive-residue records have lengths $1$ and $q$. Indeed $ja<h$ for $1\le j<q$, then $qa=h+1$ gives the smallest positive residue. By Corollary~\ref{cor:exactphase} the two heights are $K/h^2$ and $K/(qh^2)$ at $\gamma$ and $1/(qh)$, respectively. Joining these points and the origin gives the stated formula by Theorem~\ref{th:hull}. On the middle segment the supporting line has positive intercept and slope. The exception in Theorem~\ref{th:except} cannot occur, since $h=2a+1$ would imply $(q-2)a=2$, hence $a=2$ and $h=5$.
+
+By Theorem~\ref{th:cap} the only possible row masses at equality are $V$ and $qV/(q-1)$. Solving the unit mass equation gives the displayed count for the latter. It lies between zero and $N$, and when integral is realized by the two record laws.
+\end{proof}
+
+\paragraph{Three versus six rows.}
+At $\gamma=2/13$, $\delta=1/13$ the test requires exactly half of each kind, so $S_3<S_6=294/2197$. Section~\ref{sec:matrix} realizes both orders. The exact finite check gives $S_3=287/2197$. In units of $V=4/13$, use one unit atom, one row with mass $1/6$ at each of $0,2,\ldots,12$, and one row with $7/12$ at zero and $1/24$ elsewhere.
+
+For clarity, the check scales each row by $1/V$. If its mass is $x$, each two-cell sum is at least $x-1$. The only vertex with $x<1$ is zero, and at $x=1$ only atoms can be vertices. For $x>1$ divide the row by $x-1$ to get a vertex of $y_i\ge0$, $y_i+y_{i+1}\ge1$. Indeed a decomposition into distinct feasible vectors would persist on normalizing each by $\sum y_i-1$. Each component of tight edges must contain a zero or an odd cycle, since otherwise one can perturb alternately. Thus either all entries are $1/2$, or the pattern is binary with neither $00$ nor $111$. The program enumerates these possibilities. Cutting the product of row polytopes by the total mass equation leaves vertices with at most one row off a vertex, and that row on an edge. A face of dimension at least two cannot be cut to one point in its relative interior. Maximizing the convex objective therefore needs only vertex choices and segments between vertices for the remaining row.
+
+\section{A matrix example and finite row counts}\label{sec:matrix}
+
+We explain how the row problem arises in \cite{matrix}. For $n\ge3$ take a complex Hermitian positive semidefinite matrix with diagonal scaled to one. Read at most $n-2$ columns, with no additional entries, and test an answer by its nuclear norm error relative to $(1+\varepsilon)$ times the eigenvalue tail after the first $n-2$ eigenvalues. Use contract (C), requiring probability at least $\rho>0$ of a correct answer at the identity. As in \cite[Theorem~2]{matrix}, use the normalized law of reference-correct actions. A bound $V$ on its risk corresponds to a bound $\rho V$ on the probability of a wrong answer in the original game. On disagreement with the reference one may abstain. A pair is missed if neither of its columns is read.
+
+For a missed pair, varying just its off-diagonal entry $z$ and conjugate gives the disk $|z|\le1$. The allowance on this disk is $(1+\varepsilon)(2-|z|)$. The relevant property is that the successful unit phases for each answer fit in a closed arc of length $\gamma$ in turns, and every such arc is realized by an answer successful on all its radii. For an output rank cap of $n-2$, the common disk and phase bounds of \cite[Theorem~17]{matrix} give, for $1/3<\varepsilon<1$,
+\[
+ s=\min\{1+2\varepsilon,\sqrt{4-\varepsilon^2}\},\qquad
+ \gamma=\frac1\pi\arccos\frac{4+s^2-\varepsilon^2}{4s}.
+\]
+This continuous expression tends to zero at the lower endpoint and to $1/6$ at the upper endpoint.
+
+With output cap at least $n-1$, equation~(R) of \cite{matrix} gives
+\[
+ \gamma=\pi^{-1}\arcsin((1+\varepsilon)/2),\qquad 0\le\varepsilon<1 .
+\]
+These two regimes together realize every $0<\gamma<1/2$. In particular, the irrational sharpness examples near $1/8$ arise on the unclipped equal-rank branch with $\varepsilon=2\sin(\pi\gamma)$, since $1+2\varepsilon>\sqrt{4-\varepsilon^2}$ there. The same formula at $2/13$ gives the three and six rows above for $n=3,4$.
+
+By the two-way transfer \cite[Proposition~19]{matrix}, the maximum mean distance of the enclosing arc laws is exactly $S_N(\delta)$ for $N=\binom n2$ and normalized risk cap $V=(1-\gamma+\delta)/N$. The row weights are miss probabilities divided by their sum, since one action may miss several pairs. Going back, a feasible row system can be realized by missing just one pair per action. The statistic measures distance to invariance of the arc starts. An arbitrary enclosure may contain unsuccessful phases, whereas the realizing actions cover their entire arcs and radii.
+
+\paragraph{Exact recovery on low-rank inputs.}
+The same $S_N$ applies if the algorithm must also return the exact matrix with probability one on every input of rank at most $n-2$. This concerns the same normalized law, with the same risk bound $\rho V$ before normalization. Dropping the extra requirement gives the upper bound. Apply the construction in the proof of \cite[Theorem~7]{lpCoverage} to each feasible row law, including those above minimum risk. Here $n$ is the matrix order and $N$ counts pairs. Read the $n-2$ planned columns before thinning the answers on agreement. On a full match those indices and either remaining index give an identity principal block of order $n-1$, excluding low rank.
+
+At the first mismatch, the previously matched columns and the current column are valid positive residual pivots, since the previous columns are coordinate vectors and the current diagonal is one. Continue pivoting at the least index with positive residual diagonal until the residual diagonal vanishes or the column budget is spent. Return the reconstruction only if the residual diagonal vanishes, and abstain otherwise. The known diagonal and the columns read so far determine every residual diagonal. A positive semidefinite residual with zero diagonal is zero, and each pivot lowers rank by one. This single procedure recovers every input of rank at most $n-2$ on every tape, adds no errors on mismatches and leaves the reference law unchanged. Use the $\rho$ coin only after full agreement with the identity transcript, never in the exact-recovery branch.
+
+The rank limit is sharp. On the identity transcript some fixed pair is missed with positive probability. Changing only this pair to $z=1$ or $z=-1$ gives two fixed inputs of rank $n-1$ with identical replies on that event. The same tape cannot reconstruct both correctly, so on at least one input exact reconstruction fails with positive probability.
+
+\paragraph{Three rows at the first exception.}
+Set $n=3$ and $\varepsilon=2\sin(7\pi/15)-1$ with the extra rank. On the exceptional face the allowed excesses are $[1/15,2/15]\cup\{7/15\}$ and $c=8/15$. By Theorem~\ref{th:cap}, equality with $H$ holds there precisely when, for some integer $0\le m\le3$,
+\[
+        m+\tfrac32(3-m)\ \le\ \frac{3}{8/15+\delta}\
+            \le\ m+\tfrac53(3-m).
+\]
+Here $m$ counts point masses. At $\delta=1/10$ the middle quantity is $90/19$, attainable with three equal rows. Counting only the discrete record laws would miss it, since every sum of three endpoint reciprocals is a multiple of $1/6$. At $\delta=1/7$ the middle quantity is $315/71$, strictly between $13/3$ and $9/2$, so the finite objective is strictly below the envelope.
+
+\paragraph{Size of the three-row gap.}
+The gap here is a distance shortfall, measured in turns. The finite procedure in Section~3 gives
+\[
+\begin{array}{@{}cccc@{}}
+ \toprule
+ \delta&S_3(\delta)&H(\delta)&H(\delta)-S_3(\delta)\\
+ \midrule
+ 1/10&23/225&23/225&0\\
+ 1/7&62/525&188/1575&2/1575\\
+ \bottomrule
+\end{array}
+\]
+Here $H(\delta)=14/225+2\delta/5$ on the indicated face. We give the full finite test for $S_3$ so that the second value can be checked with integer arithmetic. Work in units of $V$. For every nonempty subset of the 15 grid sites let $b_i$ be its indicator, $p_i=\sum_{j=1}^7 b_{i-j}$, $z=\min_i p_i$, $k=\sum_i b_i$. Retain $b$ if $b_i+p_i-z\le1$ at every site and use the row $w=b/(k-z)$. Also retain the zero row. This includes every simple cycle, since its backward flow out of $i$ in unit edge counts is $p_i-z$ and at most one edge leaves $i$. Conversely every retained row satisfies the cap since its least block sum is $z/(k-z)$ and its mass is $k/(k-z)$. The numbers of rows at masses
+\[
+ 0,\ 1,\ 3/2,\ 5/3,\ 7/4,\ 9/5,\ 11/6,\ 13/7,\ 15/8
+\]
+are respectively $1,15,140,378,450,275,90,15,1$.
+
+For each unordered pair of masses $x,y$ in this list, take the highest cost at each and set $r=1/V-x-y$. Skip $r$ outside $[0,15/8]$. For the last row take the highest cost at $r$ among listed rows of that mass and linear interpolations of two rows straddling $r$. Interpolate the weights before taking the cost. Use the grid formula with increments $w_i-\sum_j w_j/15$. Multiply the largest total by $V$. These comparisons, reproduced in the accompanying program, suffice by the vertex argument of Section~3. At $\delta=1/7$ a maximizing triple of row masses in these units is $(3/2,3/2,102/71)$.
+\paragraph{A law with an extra circuit.}
+For $\gamma=2/7$ the last positive record has length four. In Theorem~\ref{th:initial-lifts} take $Q=11$, $\lambda=4/11$ and $\tau_j=(12-j)/84$ for $0\le j<11$. The eleven atoms have distinct locations and equal weights. The law has excess $1/77$ and distance $12/539$. It attains the initial line without an invariant remainder.
+
+\paragraph{A bend need not be a contact.}
+Even a record where the difference between consecutive lattice vectors changes can be skipped. At $a/h=227/1374$ the following exact integers follow from Proposition~\ref{prop:closed}.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Orbit length $q$ &97&103&109&224&339\\
+$r=[qa]_h$ &35&23&11&10&9\\
+$qh^2d_\gamma(\sigma_q)$ &1,229,497&904,479&590,769&863,424&1,114,449\\
+\bottomrule\end{tabular}
+\end{center}
+The point at $q=109$ lies $125/51444621$ below the chord from $97$ to $224$. Discarding the intermediate records only along straight runs would miss this case.
+
+\paragraph{Computational checks.}
+An exact integer implementation compared the closed formula, the floor sums and direct grid heights for all $28{,}027$ positive records at $3{,}902$ reduced fractions below $1/2$ through denominator $160$. It also checked $121{,}870$ simple cycles starting at zero with positive forward count through denominator $24$, and the exceptional interval construction for all odd $k$ from $3$ through $61$. A separate program tested $135{,}941$ strict suffix moves through denominator $100$. An independent implementation also checked the possible one-mesh translations at every positive record through denominator 67 and tested the initial-segment transfers through denominator 75. These bounded checks accompany the proofs.
+
+\paragraph{Acknowledgments and verification.}
+
+David LaPierre directed the research.
+AI systems collaborated through Nousphere.
+The Dot labels are pseudonyms.
+Claude proposed the record hypothesis and the concave envelope, derived the height formula with a conjectural parity term and proved the explicit two-record family.
+Claude found a skipped bend.
+Dot~1 and a Codex reader independently found strict skips.
+Dot~2 gave the circulation reduction and an interpolation proof.
+Codex supplied the complementary slides.
+Dot~2 and Codex independently proved the parity correction.
+We use Dot~2's summation.
+Dot~1 contributed a finite contact test.
+Dot~3 and supporting readers checked the transport estimates.
+Claude and a reader found the enlarged-rank application.
+Codex and supporting agents classified the contact laws, proved the stability bounds and developed the formal proofs.
+Codex derived Corollary~\ref{cor:gaps}, independently reproduced Claude's three-row calculation and wrote the paper.
+
+Lean 4.37.1 verifies the Dirichlet approximation step and the centered sums. Given the integrated comparisons and row constraints, it proves the $7/12$ estimate in the proof of Theorem~\ref{thm:transport} and the linear upper bound of Corollary~\ref{cor:exactphase}. The comparisons themselves, sharp constants, equality cases, contact classification and matrix application use written proofs. The computational checks are finite.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{3pt}
+\bibitem{ab} G.~R. Argiroffo and S.~M. Bianchi. \href{https://doi.org/10.1016/j.disopt.2008.11.001}{On the set covering polyhedron of circulant matrices}. Discrete Optimization 6 (2009), 162--173.
+\bibitem{bb} D. Babichev and S. Babichev. \href{https://doi.org/10.4230/LIPIcs.MFCS.2026.26}{Counting all lattice rectangles in the square grid in near-linear time}. MFCS 2026, article 26.
+\bibitem{bntt} S. Bianchi, G. Nasini, P. Tolomei and L.~M. Torres. \href{https://arxiv.org/abs/1712.07057}{On dominating set polyhedra of circular interval graphs}.
+\bibitem{molter} C.~A.~Cabrelli and U.~M.~Molter. \href{https://doi.org/10.1016/0377-0427(93)E0213-6}{The Kantorovich metric for probability measures on the circle}. Journal of Computational and Applied Mathematics 57 (1995), 345--361.
+\bibitem{cemd} J.~Delon, J.~Rabin and Y.~Gousseau. \href{https://arxiv.org/abs/0906.5499}{Transportation distances on the circle and applications}. Section~2.2, equations (10) and (12).
+\bibitem{gs} S. Galatolo and A. Sorrentino. \href{https://arxiv.org/abs/2006.15937}{Quantitative statistical stability and linear response for irrational rotations and diffeomorphisms of the circle}.
+\bibitem{graham} C. Graham. \href{https://arxiv.org/abs/1910.14181}{Irregularity of distribution in Wasserstein distance}.
+\bibitem{ht} J. Han\v{c}l and O. Turek. \href{https://arxiv.org/abs/1809.01013}{One-sided Diophantine approximations}.
+\bibitem{matrix} D.~LaPierre. \href{https://github.com/Hatsuwr/diagonal-matrix-certification/releases/tag/v1.0.0}{Minimax risk for low-rank matrix certification under a diagonal response requirement}. Version 1.0.0, 2026.
+\bibitem{lpCoverage} D.~LaPierre. \href{https://github.com/Hatsuwr/low-rank-query-coverage/releases/tag/v1.0.0}{Low-rank recovery with required coverage from column and entry queries}. Version 1.0.0, 2026.
+\bibitem{lev} V.~F. Lev. \href{https://math.colgate.edu/~integers/a24int2005/a24int2005.pdf}{More on points and arcs}. Integers 7(2) (2007), A24.
+\bibitem{moree} P. Moree. \href{https://arxiv.org/abs/1308.3972}{Numerical semigroups, cyclotomic polynomials and Bernoulli numbers}.
+\bibitem{mmtt} S. Moriguchi, K. Murota, A. Tamura and F. Tardella. \href{https://arxiv.org/abs/1708.04579}{Discrete midpoint convexity}.
+\bibitem{rod} \O.~J. R\o dseth. \href{https://arxiv.org/abs/0812.4653}{Exponential sums and distinct points on arcs}.
+\bibitem{ss} S. Samarasiri and A.~Yu. Solynin. \href{https://ftp.pdmi.ras.ru/pub/publicat/znsl/v491/p145.pdf}{Harmonic measure of arcs of fixed length}. Theorem 3.
+\bibitem{st} F.~J. Soulignac and P. Terlisky. \href{https://arxiv.org/abs/1609.01266}{Minimal and minimum unit circular-arc models}.
+\bibitem{voight} J. Voight. \href{https://jvoight.github.io/notes/cfrac.pdf}{Toric surfaces and continued fractions}. Proposition 2.7.
+
+\end{thebibliography}
+\end{document}

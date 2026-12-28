@@ -1,0 +1,17 @@
+{
+  "manuscript": "Orbit records and transport under a lower bound on arc mass",
+  "author": "David LaPierre",
+  "revision": "2026-12-28",
+  "source": "paper/v1/main.tex",
+  "tex_sha256": "0e0414c6c851e1571498ae06cfb52d944de886cadd604c7d7a5aa281c76908c5",
+  "pdf_sha256": "3622729a8387fabd0af01b5fadbdbeb31cb737b2cbd6db80d09ef8e4ee3cb409",
+  "source_date_epoch": 1798416000,
+  "verification": "VERIFICATION_STATUS.md",
+  "contributions": "PROVENANCE.md",
+  "related_manuscripts": [
+    "Minimax risk for low-rank matrix certification under a diagonal response requirement",
+    "Low-rank recovery with required coverage from column and entry queries"
+  ],
+  "overview": "https://github.com/Hatsuwr/approximation-and-recovery",
+  "release": "https://github.com/Hatsuwr/orbit-records-and-transport/releases/tag/v1.0.0"
+}
